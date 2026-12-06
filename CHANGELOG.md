@@ -2,6 +2,10 @@
 
 Cada cambio publicado en la app suma una versión. El número se ve arriba en la app, a la par de *Salir*; al tocarlo se abre esta lista.
 
+## 2.8 · 06/12/2026
+
+- Gastos fijos: arriba siempre hay un espacio en blanco para agregar uno nuevo (nombre, monto y quincena); los que ya existen bajan, con el más reciente primero.
+
 ## 2.7 · 06/12/2026
 
 - Gastos fijos: además de apartarse del 15 o del 30, se pueden apartar mitad y mitad de cada quincena. El plan lo reparte así.
