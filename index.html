@@ -149,6 +149,7 @@ kbd.k{font:500 .75rem var(--mono);border:1px solid var(--line);border-radius:4px
 .panel .bar.plain i{background:var(--muted)}.panel .bar.good i{background:var(--good)}.panel .bar.warn i{background:var(--warn)}.panel .bar.bad i{background:var(--bad)}
 .hero .bar.warn i,.hero .bar.bad i{background:repeating-linear-gradient(45deg,currentColor 0 6px,color-mix(in srgb,currentColor 55%,transparent) 6px 12px)}
 .hero .hpill{background:var(--surface)}
+.hero button:not(.link){background:var(--surface);color:var(--ink);border-color:transparent;font-weight:700}
 .plan{display:grid}.plan>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
 .plan>div>span:first-child{display:grid;gap:2px}.plan .pt{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .fijo{display:grid;grid-template-columns:1fr auto;gap:8px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -629,7 +630,7 @@ function mensajeRegistro(error){
 
 /* ---------- Render general ---------- */
 /* Bitácora de versiones: cada cambio publicado suma una versión arriba de la lista (ver CHANGELOG.md). */
-const VERSIONES=[{"v": "2.3", "fecha": "2026-12-06", "cambios": ["Lo pagado en efectivo, SINPE o débito cuenta en el presupuesto del mes calendario en que se pagó, sin importar los cortes ni el pago de las tarjetas.", "El presupuesto se llama por su mes: el de diciembre lo financian las quincenas de diciembre y cubre la tarjeta que se paga el 05 de enero (en \"Pago de\", enero)."]}, {"v": "2.2", "fecha": "2026-12-06", "cambios": ["Jacky asigna y reparte gastos entre cualquiera de las personas, por partes iguales, porcentaje o montos, como el administrador.", "Lo que asignó ella lo ve completo y lo puede cambiar; lo que asignó el administrador sigue fijo para ella."]}, {"v": "2.1", "fecha": "2026-12-06", "cambios": ["La alerta es por el presupuesto del mes completo, pagues con tarjeta, efectivo, SINPE o débito: avisa al 80 % y al pasarte.", "Arriba de todo: cuánto te queda del presupuesto del mes, con una sola barra; debajo, cómo va cada parte."]}, {"v": "2.0", "fecha": "2026-12-06", "cambios": ["Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.", "Arriba de todo: cuánto te queda para gastar en el pago, con barras de tarjetas, gasto variable y gastos fijos. Se ponen en alerta al 80 % y al 100 %.", "Gastos: se anota cómo se pagó (tarjeta, efectivo, SINPE o débito) y si es uno de los gastos fijos. Al anotarlo, la app avisa si te acercás o te pasás del presupuesto.", "Los gastos en efectivo, SINPE o débito no entran en el reparto de tarjetas y solo los ven quien los anotó y el administrador.", "Pestaña Presupuesto: el plan por quincena, cuánto sobra o falta, y cómo va el gasto real."]}, {"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
+const VERSIONES=[{"v": "2.4", "fecha": "2026-12-06", "cambios": ["Arriba dice \"Presupuesto de\" con el mes del presupuesto (diciembre), en vez del mes en que se paga la tarjeta (enero). Toda la app usa ese mismo nombre."]}, {"v": "2.3", "fecha": "2026-12-06", "cambios": ["Lo pagado en efectivo, SINPE o débito cuenta en el presupuesto del mes calendario en que se pagó, sin importar los cortes ni el pago de las tarjetas.", "El presupuesto se llama por su mes: el de diciembre lo financian las quincenas de diciembre y cubre la tarjeta que se paga el 05 de enero (en \"Pago de\", enero)."]}, {"v": "2.2", "fecha": "2026-12-06", "cambios": ["Jacky asigna y reparte gastos entre cualquiera de las personas, por partes iguales, porcentaje o montos, como el administrador.", "Lo que asignó ella lo ve completo y lo puede cambiar; lo que asignó el administrador sigue fijo para ella."]}, {"v": "2.1", "fecha": "2026-12-06", "cambios": ["La alerta es por el presupuesto del mes completo, pagues con tarjeta, efectivo, SINPE o débito: avisa al 80 % y al pasarte.", "Arriba de todo: cuánto te queda del presupuesto del mes, con una sola barra; debajo, cómo va cada parte."]}, {"v": "2.0", "fecha": "2026-12-06", "cambios": ["Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.", "Arriba de todo: cuánto te queda para gastar en el pago, con barras de tarjetas, gasto variable y gastos fijos. Se ponen en alerta al 80 % y al 100 %.", "Gastos: se anota cómo se pagó (tarjeta, efectivo, SINPE o débito) y si es uno de los gastos fijos. Al anotarlo, la app avisa si te acercás o te pasás del presupuesto.", "Los gastos en efectivo, SINPE o débito no entran en el reparto de tarjetas y solo los ven quien los anotó y el administrador.", "Pestaña Presupuesto: el plan por quincena, cuánto sobra o falta, y cómo va el gasto real."]}, {"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
 function viewNovedades(){
   return `<section class="panel"><div class="row between"><h2>Novedades</h2><span class="pill plain">Versión ${VERSIONES[0].v}</span></div>
     <div class="stack" style="gap:14px">${VERSIONES.map((x,i)=>`<div class="stack" style="gap:4px;${i?"border-top:1px solid var(--line);padding-top:12px":""}"><div class="row" style="gap:8px"><strong class="num">${h(x.v)}</strong><span class="small muted">${showDate(x.fecha)}</span>${i===0?'<span class="pill good">La que tenés</span>':""}</div><ul style="margin:0;padding-left:1.2em" class="small">${x.cambios.map(c=>`<li>${h(c)}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
@@ -649,7 +650,7 @@ function render(){
   const meses=[...new Set([S.mes,...S.meses.map(m=>m.mes)])].sort().reverse();
   app.innerHTML=`<header class="top"><h1>Finanzas</h1>
     <div class="row">
-      <label for="mesSel">Pago de <select id="mesSel">${meses.map(m=>`<option value="${m}" ${m===S.mes?"selected":""}>${h(mesLabel(m))}</option>`).join("")}</select></label>
+      <label for="mesSel">Presupuesto de <select id="mesSel">${meses.map(m=>`<option value="${m}" ${m===S.mes?"selected":""}>${h(presMes(m))}</option>`).join("")}</select></label>
       ${cerrado()?'<span class="pill plain">Mes cerrado</span>':""}
       <label for="tcInput">Tipo de cambio ₡ <input id="tcInput" class="num" type="text" inputmode="decimal" value="${String(tc()).replace(".",",")}" ${esAdmin()&&!cerrado()?"":"disabled"}></label>
       <span class="small muted" id="estado"></span>
@@ -688,7 +689,7 @@ function heroHtml(){
   const parte=d?`<div class="tot"><span>Tu parte de las tarjetas</span><span class="num"><strong>${money(d.total)}</strong>${esAdmin()&&T.none?` <span class="sub">· sin asignar ${money(T.none)}</span>`:""}</span></div>`:"";
   if(!R)return esAdmin()?`<section class="hero" aria-label="Presupuesto"><span class="lbl">Presupuesto de ${h(presMes())}</span>
       <span class="sub" style="font-size:1rem;opacity:1">Todavía no armaste el presupuesto de ${h(presMes())}.</span><div><button class="small" data-act="go" data-v="budget" style="margin-top:6px">Armar el presupuesto</button></div>${parte}</section>`
-    :d?`<section class="hero" aria-label="Lo que llevás anotado"><span class="lbl">Llevás anotado · pago de ${h(mesLabel(S.mes))}</span><span class="big num">${money(d.total)}</span></section>`:"";
+    :d?`<section class="hero" aria-label="Lo que llevás anotado"><span class="lbl">Llevás anotado · presupuesto de ${h(presMes(S.mes))}</span><span class="big num">${money(d.total)}</span></section>`:"";
   const n=nivel(R.gastado,R.total);
   const alerta=n.cls==="bad"?`<span class="pill bad hpill">Te pasaste ${money(R.gastado-R.total)}</span>`:n.cls==="warn"?`<span class="pill warn hpill">Llevás el ${Math.round(n.pct*100)} % del presupuesto</span>`:"";
   const fila=(nombre,g,l)=>`<div class="hrow"><span class="hn">${h(nombre)}</span><span class="num hv">${money(g)}${l?` <span class="sub">de ${money(l)}</span>`:""}</span></div>`;
@@ -701,7 +702,7 @@ function heroHtml(){
     <div class="hbars">${fila("Tarjetas",R.P.tarjetas,R.P.limite_tarjetas)}
       ${fila("Efectivo, SINPE y débito",R.P.variable,R.P.limite_variable)}
       ${R.P.fijos.length?fila("Gastos fijos pagados",R.fijosPag,R.fijosMonto):""}</div>
-    ${R.ing!=null?`<div class="tot"><span>Salario del pago</span><span class="num"><strong>${money(R.ing)}</strong> <span class="sub">· ${R.real>=0?`sin gastar ${money(R.real)}`:`gastado de más ${money(-R.real)}`}</span></span></div>`:""}
+    ${R.ing!=null?`<div class="tot"><span>Salario del mes</span><span class="num"><strong>${money(R.ing)}</strong> <span class="sub">· ${R.real>=0?`sin gastar ${money(R.real)}`:`gastado de más ${money(-R.real)}`}</span></span></div>`:""}
     ${parte}
   </section>`;
 }
@@ -729,7 +730,7 @@ function viewLoad(){
     <div><h2>Estados de cuenta</h2><p class="muted small">El PDF se lee en este navegador y no se sube a ningún lado: a Supabase llegan solo las líneas. El de BAC trae Walmart y Visa juntas. Si cargás el mismo PDF dos veces, las líneas repetidas no se duplican.</p></div>
     ${cerrado()?"":`<label class="drop" id="drop" for="fileInput"><strong>Arrastrá aquí los PDF</strong><span class="muted small">o tocá para elegirlos. En el iPhone, en Archivos tocá <strong>Explorar</strong> para ver todas tus carpetas, iCloud, Drive o lo que te llegó por correo o WhatsApp.</span><input id="fileInput" type="file" multiple hidden onclick="ui.eligiendo=Date.now()" onchange="alElegirArchivos(this)"></label>`}
     ${files?`<div class="stack" style="gap:8px">${files}</div>`:""}
-    <h3>Pago de ${h(mesLabel(S.mes))}</h3>
+    <h3>Presupuesto de ${h(presMes(S.mes))}</h3>
     <div class="cards3">${slots}</div>
     <div class="row" style="justify-content:flex-end"><button class="primary" data-act="go" data-v="review" ${S.periodos.length?"":"disabled"}>Revisar lo leído</button></div>
   </section></div>`;
@@ -845,9 +846,9 @@ function viewAssign(){
   const quien=S.personas.filter(p=>p.activa||all.some(t=>dePersona(t,String(p.id))));
   const filtro=`<div class="stack" style="gap:8px"><div class="seg" style="justify-self:start" role="group" aria-label="Qué líneas mostrar">${segB("pend",`Pendientes (${pendN})`,pend)}${segB("todas",`Todas (${all.length})`,ui.filtro==="todas")}</div>
     <div class="row small" style="gap:6px" role="group" aria-label="Ver lo asignado a una persona">${ui.soloCard?`<button class="chip on" style="--c:var(--accent)" data-act="quitarCard" aria-label="Quitar filtro de tarjeta">Solo ${h(cardOf(ui.soloCard).short)} ✕</button>`:""}<span class="muted">${esAdmin()?"Asignado a:":"Lo mío:"}</span>${quien.map(p=>{const on=fp&&fp.id===p.id;return `<button class="chip ${on?"on":""}" style="--c:${colorOf(p.id)}" data-act="pendMode" data-v="p:${p.id}" aria-pressed="${!!on}"><span class="dot"></span>${h(p.nombre)} <span class="num">${all.filter(t=>dePersona(t,String(p.id))).length}</span></button>`;}).join("")}</div></div>`;
-  if(all.length&&!list.length&&fp)return `<div class="stack">${filtro}<section class="panel"><h2>${h(fp.nombre)} no tiene nada asignado</h2><p class="muted">En el pago de ${h(mesLabel(S.mes))} todavía no hay líneas asignadas a ${h(fp.nombre)}.</p><div class="row"><button data-act="pendMode" data-v="pend">Ver pendientes</button><button data-act="pendMode" data-v="todas">Ver todas</button></div></section></div>`;
-  if(all.length&&!list.length)return `<div class="stack">${filtro}<section class="panel"><h2>Todas las líneas están asignadas</h2><p class="muted">No queda nada pendiente en el pago de ${h(mesLabel(S.mes))}. Para revisar o cambiar alguna, tocá <strong>Todas</strong>.</p><div class="row"><button class="primary" data-act="go" data-v="result">Ver el resultado</button><button data-act="pendMode" data-v="todas">Ver todas</button></div></section></div>`;
-  if(!list.length)return `<section class="panel"><h2>No hay nada para asignar en el pago de ${h(mesLabel(S.mes))}</h2><p class="muted">${esAdmin()?"Cargá y confirmá los estados de cuenta, o registrá un gasto.":"Cuando el administrador confirme los estados de cuenta, las líneas aparecen aquí. Mientras tanto podés registrar gastos."}</p><div class="row">${esAdmin()?'<button class="primary" data-act="go" data-v="load">Ir a Cargar</button>':""}<button data-act="go" data-v="exp">Registrar un gasto</button></div></section>`;
+  if(all.length&&!list.length&&fp)return `<div class="stack">${filtro}<section class="panel"><h2>${h(fp.nombre)} no tiene nada asignado</h2><p class="muted">En el presupuesto de ${h(presMes(S.mes))} todavía no hay líneas asignadas a ${h(fp.nombre)}.</p><div class="row"><button data-act="pendMode" data-v="pend">Ver pendientes</button><button data-act="pendMode" data-v="todas">Ver todas</button></div></section></div>`;
+  if(all.length&&!list.length)return `<div class="stack">${filtro}<section class="panel"><h2>Todas las líneas están asignadas</h2><p class="muted">No queda nada pendiente en el presupuesto de ${h(presMes(S.mes))}. Para revisar o cambiar alguna, tocá <strong>Todas</strong>.</p><div class="row"><button class="primary" data-act="go" data-v="result">Ver el resultado</button><button data-act="pendMode" data-v="todas">Ver todas</button></div></section></div>`;
+  if(!list.length)return `<section class="panel"><h2>No hay nada para asignar en el presupuesto de ${h(presMes(S.mes))}</h2><p class="muted">${esAdmin()?"Cargá y confirmá los estados de cuenta, o registrá un gasto.":"Cuando el administrador confirme los estados de cuenta, las líneas aparecen aquí. Mientras tanto podés registrar gastos."}</p><div class="row">${esAdmin()?'<button class="primary" data-act="go" data-v="load">Ir a Cargar</button>':""}<button data-act="go" data-v="exp">Registrar un gasto</button></div></section>`;
   ui.cursor=Math.min(Math.max(0,ui.cursor),list.length-1);
   const i=ui.cursor,t=list[i],left=pendN,done=all.length-left,ai=all.indexOf(t);
   tomar(t);
@@ -899,7 +900,7 @@ function viewAssign(){
 function avisoManual(t){
   const per=periodoDe(t.card),card=cardOf(t.card).name,ya=asignada(t);
   const que=ya?"Ya está asignado: no tenés que hacer nada.":"Asignalo ahora, o esperá a que llegue el estado.";
-  const txt=!per?`Lo anotaste a mano. Todavía no está cargado el estado de ${h(card)} del pago de ${h(mesLabel(S.mes))}; cuando lo cargues y confirmes, este gasto se une solo con su línea. ${que}`
+  const txt=!per?`Lo anotaste a mano. Todavía no está cargado el estado de ${h(card)} del presupuesto de ${h(presMes(S.mes))}; cuando lo cargues y confirmes, este gasto se une solo con su línea. ${que}`
     :`Lo anotaste a mano. El estado de ${h(card)} está cargado pero sin confirmar; al confirmarlo en Revisar, este gasto se une solo con su línea. ${que}`;
   return `<div class="sugbar"><span class="small">${txt}</span></div>`;
 }
@@ -994,12 +995,12 @@ function candidato(g){
   return pos.length?{t:pos[0],exacta:false}:null;
 }
 function estadoGasto(g){
-  if(g.medio!=="tarjeta"){const f=(S.fijos||[]).find(x=>x.id===g.fijo);return {cls:"plain",label:f?`Fijo: ${f.nombre}`:"Gasto variable",hint:`${MEDIOS[g.medio]} · pago de ${mesLabel(g.mes)}`};}
+  if(g.medio!=="tarjeta"){const f=(S.fijos||[]).find(x=>x.id===g.fijo);return {cls:"plain",label:f?`Fijo: ${f.nombre}`:"Gasto variable",hint:`${MEDIOS[g.medio]} · presupuesto de ${presMes(g.mes)}`};}
   if(g.conc){const t=S.tx.find(x=>x.id===g.conc);return {cls:"good",label:"Ya está en el estado",hint:t?`${t.desc}, ${showDate(t.date)}`:""};}
   const c=g.mes===S.mes?candidato(g):null;
   if(c)return {cls:"warn",label:c.exacta?"Coincide con el estado":"Posible coincidencia",hint:`${cardOf(c.t.card).short}: ${c.t.desc}, ${showDate(c.t.date)}, ${money(c.t.amt,c.t.cur)}`,cand:c.t};
   const p=g.mes===S.mes?periodoDe(g.card):null;
-  if(!p||!p.confirmado)return {cls:"plain",label:"Por llegar",hint:`Entra en el pago de ${mesLabel(g.mes)}`};
+  if(!p||!p.confirmado)return {cls:"plain",label:"Por llegar",hint:`Entra en el presupuesto de ${presMes(g.mes)}`};
   if(p.corte&&daysBetween(p.corte,g.date)<=3&&daysBetween(p.corte,g.date)>=0)return {cls:"warn",label:"Puede salir en el próximo estado",hint:"Se hizo muy cerca del corte"};
   return {cls:"bad",label:"No aparece en el estado",hint:`Estado con corte ${showDate(p.corte)}`};
 }
@@ -1038,7 +1039,7 @@ async function conciliarExactas(card){
 }
 function viewCotejar(){
   const c=ui.cot||{},card=c.card||"",nombre=card?cardOf(card).name:"todas las tarjetas",per=card?periodoDe(card):null;
-  if(card&&(!per||!per.confirmado))return `<section class="panel"><h2>Cotejar ${h(nombre)}</h2><p class="muted">${per?"Primero confirmá las líneas de este estado en Revisar; después se cotejan con tus gastos.":`Todavía no hay estado de ${h(nombre)} para el pago de ${h(mesLabel(S.mes))}. Cargá el PDF primero.`}</p><div class="row"><button class="primary" data-act="go" data-v="${per?"review":"load"}">${per?"Ir a Revisar":"Ir a Cargar"}</button></div></section>`;
+  if(card&&(!per||!per.confirmado))return `<section class="panel"><h2>Cotejar ${h(nombre)}</h2><p class="muted">${per?"Primero confirmá las líneas de este estado en Revisar; después se cotejan con tus gastos.":`Todavía no hay estado de ${h(nombre)} para el presupuesto de ${h(presMes(S.mes))}. Cargá el PDF primero.`}</p><div class="row"><button class="primary" data-act="go" data-v="${per?"review":"load"}">${per?"Ir a Revisar":"Ir a Cargar"}</button></div></section>`;
   const r=cotejo(card),un=(c.unidos||[]).map(([g,t])=>({g:S.tx.find(x=>x.id===g),t:S.tx.find(x=>x.id===t)})).filter(x=>x.g&&x.t&&x.g.conc===x.t.id);
   const lado=(t,et)=>`<div class="stack" style="gap:0"><span class="small muted">${et}</span><strong>${h(t.desc)}</strong><span class="small"><span class="num">${money(t.amt,t.cur)}</span> · ${showDate(t.date)} · ${h(cardOf(t.card).short)}</span></div>`;
   const tot=r.faltan.reduce((a,t)=>a+colones(t),0);
@@ -1046,7 +1047,7 @@ function viewCotejar(){
   return `<div class="stack">
     <section class="panel"><div class="row between"><h2>Cotejar mis gastos con el estado</h2>
       <div class="seg" role="group" aria-label="Tarjeta">${[["","Todas"],...tarjetas.map(x=>[x.id,x.short])].map(([v,l])=>`<button data-act="cotejar" data-v="${v}" class="${card===v?"on":""}" aria-pressed="${card===v}">${h(l)}</button>`).join("")}</div></div>
-      <p class="small muted">Comparo los gastos que anotaste con las líneas de ${h(nombre)} del pago de ${h(mesLabel(S.mes))}. Lo seguro lo uno solo; lo dudoso te lo pregunto; lo que el estado trae y no anotaste, lo distribuís al final.</p>
+      <p class="small muted">Comparo los gastos que anotaste con las líneas de ${h(nombre)} del presupuesto de ${h(presMes(S.mes))}. Lo seguro lo uno solo; lo dudoso te lo pregunto; lo que el estado trae y no anotaste, lo distribuís al final.</p>
       <div class="row small"><span class="pill good">${un.length} unidas ahora</span><span class="pill ${r.dudas.length?"warn":"plain"}">${r.dudas.length} con duda</span><span class="pill ${r.faltan.length?"bad":"plain"}">${r.faltan.length} por distribuir</span></div></section>
     ${r.dudas.length?`<section class="panel"><h3>1. Tengo dudas · ${r.dudas.length}</h3><p class="small muted">¿Alguna de estas líneas del estado es el mismo gasto que anotaste?</p>
       ${r.dudas.map(d=>`<div class="split">${lado(d.g,"Lo que anotaste")}
@@ -1067,7 +1068,7 @@ function viewBudget(){
   const R=presResumen(),ro=cerrado()||!esAdmin(),row=S.presRow;
   if(!R)return `<section class="panel"><h2>Presupuesto de ${h(presMes())}</h2>
     <p class="muted">Lo financian las quincenas del 15 y del 30 de ${h(presMes().split(" ")[0])}. Cubre lo que pagues en efectivo, SINPE o débito durante ${h(presMes().split(" ")[0])} y la tarjeta que se paga el 05 de ${h(mesLabel(S.mes).split(" ")[0])}.</p>
-    ${esAdmin()?(cerrado()?'<p class="muted">El mes está cerrado.</p>':`<p class="small muted">Se copia el salario, los límites y los gastos fijos del pago anterior que tenga presupuesto; después los ajustás.</p><div><button class="primary" data-act="presPrep">Armar el presupuesto</button></div>`):'<p class="muted">El administrador todavía no armó el presupuesto de este pago.</p>'}</section>`;
+    ${esAdmin()?(cerrado()?'<p class="muted">El mes está cerrado.</p>':`<p class="small muted">Se copia el salario, los límites y los gastos fijos del presupuesto anterior; después los ajustás.</p><div><button class="primary" data-act="presPrep">Armar el presupuesto</button></div>`):'<p class="muted">El administrador todavía no armó este presupuesto.</p>'}</section>`;
   const P=R.P,inp=(campo,val,label)=>`<label class="campo" for="pr-${campo}">${label}<input id="pr-${campo}" class="num" type="text" inputmode="decimal" data-pres="${campo}" value="${group(+val||0)}" ${ro?"disabled":""}></label>`;
   const linea=(nombre,g,l,parte)=>{const n=nivel(g,l);if(parte)n.cls="plain";return `<div class="stack" style="gap:4px"><div class="row between small"><strong>${h(nombre)}</strong><span><span class="num">${money(g)}</span>${l?` de <span class="num">${money(l)}</span>`:""} ${n.pct!=null?`<span class="pill ${n.cls}">${Math.round(n.pct*100)} %</span>`:""}</span></div>${barra(g,l,n.cls)}<span class="small muted">${estadoTxt(g,l)}</span></div>`;};
   const q15=P.fijos.filter(f=>+f.aparta===15).reduce((a,f)=>a+ +f.monto,0),q30=P.fijos.filter(f=>+f.aparta===30).reduce((a,f)=>a+ +f.monto,0);
@@ -1079,7 +1080,7 @@ function viewBudget(){
       ${ro?"":`<button class="link small danger" data-act="fijoDel" data-v="${f.id}" aria-label="Quitar ${h(f.nombre)}">Quitar</button>`}</div></div>`;}).join("");
   return `<div class="stack">
     <section class="panel"><div class="row between"><h2>Presupuesto de ${h(presMes())}</h2>${cerrado()?'<span class="pill plain">Mes cerrado</span>':""}</div>
-      <p class="small muted">Lo financian las quincenas del 15 y 30 de ${h(presMes().split(" ")[0])}. Cuenta lo que pagás en efectivo, SINPE o débito del 1 al último día de ${h(presMes().split(" ")[0])} y la tarjeta que se paga el 05 de ${h(mesLabel(S.mes).split(" ")[0])} (en "Pago de" arriba).</p>
+      <p class="small muted">Lo financian las quincenas del 15 y 30 de ${h(presMes().split(" ")[0])}. Cuenta lo que pagás en efectivo, SINPE o débito del 1 al último día de ${h(presMes().split(" ")[0])} y la tarjeta que se paga el 05 de ${h(mesLabel(S.mes).split(" ")[0])}.</p>
       ${linea("Presupuesto del mes (todo junto)",R.gastado,R.total)}
       <p class="small muted">La alerta es por este total, pagues con lo que pagues: avisa al 80 % y al pasarte. Abajo, cómo se reparte.</p>
       ${linea("Tarjetas (las tres juntas)",+P.tarjetas,+P.limite_tarjetas,true)}
@@ -1109,10 +1110,10 @@ function fijoOptions(){
 }
 function expHint(){
   const f=ui.exp||{},fecha=f.date||todayIso(),card=f.card||"visa",t=S.tarjetas.find(x=>x.id===card);
-  if((f.medio||"tarjeta")!=="tarjeta"){const m=mesDeSalario(fecha);return `Cuenta en el presupuesto de ${presMes(m)} (pago de ${mesLabel(m)})`;}
+  if((f.medio||"tarjeta")!=="tarjeta"){const m=mesDeSalario(fecha);return `Cuenta en el presupuesto de ${presMes(m)}`;}
   if(!t)return "";
   const mes=mesDePago(fecha,card),corte=+fecha.slice(8)>t.dia_corte?sumarMes(firstOfMonth(fecha),1):firstOfMonth(fecha);
-  return `Entra en el pago de ${mesLabel(mes)} · corte ${String(t.dia_corte).padStart(2,"0")}/${corte.slice(5,7)}/${corte.slice(0,4)}`;
+  return `Cuenta en el presupuesto de ${presMes(mes)} (la tarjeta se paga el 05 de ${mesLabel(mes)}) · corte ${String(t.dia_corte).padStart(2,"0")}/${corte.slice(5,7)}/${corte.slice(0,4)}`;
 }
 function viewExpenses(){
   const f=ui.exp||(ui.exp={date:todayIso(),card:lsGet("finanzas-tarjeta")||"visa",cur:"CRC"});
@@ -1120,7 +1121,7 @@ function viewExpenses(){
   const grupos={};for(const g of gastos)(grupos[g.mes]=grupos[g.mes]||[]).push(g);
   const lists=Object.keys(grupos).sort().reverse().map(m=>{
     const items=grupos[m].sort((a,b)=>a.date<b.date?1:-1),tot=items.reduce((s,g)=>s+colones(g),0);
-    return `<section class="panel"><div class="row between"><h3>Pago de ${h(mesLabel(m))}</h3><span class="num">${money(tot)}</span></div>
+    return `<section class="panel"><div class="row between"><h3>Presupuesto de ${h(presMes(m))}</h3><span class="num">${money(tot)}</span></div>
       <div class="tscroll"><table><thead><tr><th>Fecha</th><th>Medio</th><th>Comercio</th><th class="r">Monto</th><th>A quién</th><th>En el estado</th><th></th></tr></thead><tbody>
       ${items.map(g=>{const s=estadoGasto(g),mio=g.regBy===S.sesion.user.id||esAdmin();return `<tr>
         <td class="num small" style="white-space:nowrap">${showDate(g.date)}</td><td class="small">${g.medio==="tarjeta"?h(cardOf(g.card).short):h(MEDIOS[g.medio])}</td><td class="small" style="min-width:9rem">${h(g.desc)}</td>
@@ -1143,7 +1144,7 @@ function viewExpenses(){
         ${(f.medio||"tarjeta")==="tarjeta"?xsHtml():""}
         <div class="row between wide"><strong class="small" id="expHint">${h(expHint())}</strong><button class="primary">Registrar gasto</button></div>
       </form><p class="small note-err" id="expErr" hidden></p></section>
-    ${lists||`<section class="panel"><h3>Todavía no hay gastos registrados desde este pago</h3><p class="muted small">Registrá el primero arriba.</p></section>`}
+    ${lists||`<section class="panel"><h3>Todavía no hay gastos registrados desde este presupuesto</h3><p class="muted small">Registrá el primero arriba.</p></section>`}
   </div>`;
 }
 /* Reparto del gasto al registrarlo: partes iguales, porcentaje o montos exactos, como en Asignar. */
@@ -1208,7 +1209,7 @@ async function addExpense(form){
   });
   if(!listo)return;
   const aviso=avisoPres(antes,nivelesPres());
-  toast(`${desc}: ${conTarjeta?`entra en el pago de ${mesLabel(mes)}`:`cuenta en el presupuesto de ${presMes(mes)}`}.${aviso?" "+aviso:""}`);
+  toast(`${desc}: cuenta en el presupuesto de ${presMes(mes)}.${aviso?" "+aviso:""}`);
   document.getElementById("expDesc")?.focus();
 }
 /* Avisos en vivo: al anotar un gasto, si un presupuesto cruza el 80 % o el 100 %. */
@@ -1242,7 +1243,7 @@ function summaryHtml(){
       <td class="r num">${money(d.antes)}</td><td class="r num">${money(d.nuevo)}</td><td class="r num">${money(d.total)}</td><td class="r num">${d.disc?money(-d.disc):"₡0"}</td><td class="r owed">${money(owed)}${owed<0?' <span class="pill warn">le sobra</span>':""}</td></tr>`;}).join("")}
     ${T.none?`<tr><td class="muted">Sin asignar</td><td></td><td></td><td class="r num muted">${money(T.none)}</td><td></td><td></td></tr>`:""}</tbody>
     <tfoot><tr><td>Total</td><td class="r num">${money(S.personas.reduce((s,p)=>s+T.per[p.id].antes,0))}</td><td class="r num">${money(S.personas.reduce((s,p)=>s+T.per[p.id].nuevo,0))}</td><td class="r num">${money(totAs+T.none)}</td><td class="r num">${money(-totDisc)}</td><td class="r num">${money(totAs-totDisc)}</td></tr></tfoot></table></div>
-    <p class="small muted"><strong>Por pagar</strong> viene de cortes anteriores (saldo sin cubrir e intereses). <strong>Nuevo</strong> es lo cargado en este corte.${futuros?` Además hay ${money(futuros)} en gastos registrados para pagos siguientes; no entran aquí.`:""}</p>
+    <p class="small muted"><strong>Por pagar</strong> viene de cortes anteriores (saldo sin cubrir e intereses). <strong>Nuevo</strong> es lo cargado en este corte.${futuros?` Además hay ${money(futuros)} en gastos registrados para presupuestos siguientes; no entran aquí.`:""}</p>
     ${cards.length?`<h3>Por tarjeta</h3><div class="tscroll"><table><thead><tr><th>Tarjeta</th><th>Corte</th><th>Paga al</th><th class="r">Por pagar</th><th class="r">Nuevo</th><th class="r">Leído</th><th class="r">Pago de contado</th></tr></thead><tbody>
       ${cards.map(c=>{const p=periodoDe(c.id)||{};const leido=sumCard(c.id);return `<tr><td><strong>${h(c.short)}</strong></td><td class="num">${p.corte?showDate(p.corte):"—"}</td><td class="num">${p.limite?showDate(p.limite):"—"}</td><td class="r num">${money(sumCard(c.id,"antes"))}</td><td class="r num">${money(sumCard(c.id,"nuevo"))}</td><td class="r num">${money(leido)}</td><td class="r num ${p.id&&!cuadre(p).ok?"note-err":""}">${p.id?money(contado(p)):"Sin estado"}</td></tr>`;}).join("")}</tbody></table></div>
     <details><summary>Por persona y tarjeta</summary><div class="tscroll" style="margin-top:8px"><table><thead><tr><th>Persona</th>${cards.map(c=>`<th class="r">${h(c.short)}</th>`).join("")}</tr></thead><tbody>${visibles.map(p=>`<tr><td>${h(p.nombre)}</td>${cards.map(c=>`<td class="r num">${money(T.per[p.id].byCard[c.id]||0)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`:""}`;
@@ -1288,13 +1289,13 @@ function viewResultUsuaria(){
       <tbody><tr><td class="r num">${money(d.antes)}</td><td class="r num">${money(d.nuevo)}</td><td class="r num">${money(d.total)}</td><td class="r num">${d.disc?money(-d.disc):"₡0"}</td><td class="r owed">${money(owed)}${owed<0?' <span class="pill warn">te sobra</span>':""}</td></tr></tbody></table></div>
       <p class="small muted"><strong>Por pagar</strong> viene de cortes anteriores (saldo sin cubrir e intereses). <strong>Nuevo</strong> es lo cargado en este corte. En las compras compartidas cuenta solo tu parte.</p></section>
     ${S.descuentos.length?`<section class="panel"><h3>Tus descuentos</h3><div class="tally small">${S.descuentos.map(x=>`<div><span>${h(x.name)}</span><span class="num">${money(-(x.parts[id]||0))}</span></div>`).join("")}</div></section>`:""}
-    <section class="panel"><h3>Tus líneas · ${d.lines.length}</h3>${d.lines.length?grupo("antes","Por pagar")+grupo("nuevo","Nuevo"):'<p class="muted small">Todavía no tenés líneas asignadas en este pago.</p>'}</section></div>`;
+    <section class="panel"><h3>Tus líneas · ${d.lines.length}</h3>${d.lines.length?grupo("antes","Por pagar")+grupo("nuevo","Nuevo"):'<p class="muted small">Todavía no tenés líneas asignadas en este presupuesto.</p>'}</section></div>`;
 }
 function personText(id){
   const T=totales(),d=T.per[id];
   const part=(b,title)=>{const ls=d.lines.filter(l=>(l.t.kind==="saldo")===(b==="antes")).map(l=>`${showDate(l.t.date)}  ${l.t.desc}  ${money(l.amt)}`);return ls.length?[title,...ls,""]:[];};
   const disc=S.descuentos.filter(x=>+x.parts[id]).map(x=>`${x.name}  ${money(-x.parts[id])}`);
-  return [`${personName(id)}, pago de ${mesLabel(S.mes)}`,"",...part("antes",`Por pagar de cortes anteriores: ${money(d.antes)}`),...part("nuevo",`Nuevo en este corte: ${money(d.nuevo)}`),`Total cargado: ${money(d.total)}`,...disc,`Debe poner: ${money(d.total-d.disc)}`].join("\n");
+  return [`${personName(id)}, presupuesto de ${presMes(S.mes)}`,"",...part("antes",`Por pagar de cortes anteriores: ${money(d.antes)}`),...part("nuevo",`Nuevo en este corte: ${money(d.nuevo)}`),`Total cargado: ${money(d.total)}`,...disc,`Debe poner: ${money(d.total-d.disc)}`].join("\n");
 }
 async function copyText(text,okMsg){
   try{await navigator.clipboard.writeText(text);ui.copyFall=null;toast(okMsg);}
@@ -1302,7 +1303,7 @@ async function copyText(text,okMsg){
 }
 async function exportarXlsxUsuaria(){
   const id=yo(),d=totales().per[id];if(!d)return;
-  const aoa=[[`${personName(id)} · pago de ${mesLabel(S.mes)}`],[],["Fecha","Tarjeta","Detalle","Tu parte ₡"]];
+  const aoa=[[`${personName(id)} · presupuesto de ${presMes(S.mes)}`],[],["Fecha","Tarjeta","Detalle","Tu parte ₡"]];
   for(const l of d.lines)aoa.push([showDate(l.t.date),cardOf(l.t.card).short,l.t.desc+(compartida(l.t)?" (compartida)":""),l.amt]);
   aoa.push(["","","TOTAL CARGADO",d.total]);
   for(const x of S.descuentos)aoa.push(["","",x.name,-(x.parts[id]||0)]);
@@ -1317,7 +1318,7 @@ async function exportarXlsx(){
   if(!window.XLSX)await loadScript(XLSX_LIB);
   if(!esAdmin())return exportarXlsxUsuaria();
   const T=totales(),ps=S.personas.filter(p=>p.activa||T.per[p.id].total||T.per[p.id].disc);
-  const aoa=[[`Reparto de tarjetas · pago de ${mesLabel(S.mes)}`],[`Tipo de cambio ₡${tc()}`],[],["Fecha","Tarjeta","Detalle","Monto ₡",...ps.map(p=>p.nombre)]];
+  const aoa=[[`Reparto de tarjetas · presupuesto de ${presMes(S.mes)}`],[`Tipo de cambio ₡${tc()}`],[],["Fecha","Tarjeta","Detalle","Monto ₡",...ps.map(p=>p.nombre)]];
   for(const t of cola()){const m=montos(t);aoa.push([showDate(t.date),cardOf(t.card).short,t.desc+(t.cur==="USD"?` (US$${t.amt})`:""),colones(t),...ps.map(p=>m[p.id]||0)]);}
   aoa.push(["","","TOTAL",T.all,...ps.map(p=>T.per[p.id].total)]);
   if(T.none)aoa.push(["","","Sin asignar",T.none]);

@@ -2,6 +2,10 @@
 
 Cada cambio publicado en la app suma una versión. El número se ve arriba en la app, a la par de *Salir*; al tocarlo se abre esta lista.
 
+## 2.4 · 06/12/2026
+
+- Arriba dice "Presupuesto de" con el mes del presupuesto (diciembre), en vez del mes en que se paga la tarjeta (enero). Toda la app usa ese mismo nombre.
+
 ## 2.3 · 06/12/2026
 
 - Lo pagado en efectivo, SINPE o débito cuenta en el presupuesto del mes calendario en que se pagó, sin importar los cortes ni el pago de las tarjetas.
