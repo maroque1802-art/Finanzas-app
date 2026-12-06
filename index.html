@@ -41,7 +41,7 @@
   color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
-.wrap{max-width:1120px;margin:0 auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+.wrap{max-width:1320px;margin:0 auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
 h1{font-size:1.45rem}h2{font-size:1.3rem}h3{font-size:1.05rem}
 p{margin:0}
@@ -61,6 +61,26 @@ input,select,textarea{background:var(--surface);border:1px solid var(--line);bor
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 .top label{display:inline-flex;align-items:center;gap:6px;font-size:.875rem;color:var(--muted)}
 .top input{width:7.5rem;color:var(--ink)}#tcInput{width:5rem}
+.shell{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:start}
+.main{display:grid;gap:18px;min-width:0}
+.menu{position:sticky;top:18px;display:grid;gap:10px;align-content:start}
+.menu-top{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 8px;font-family:var(--display);font-size:1.25rem}
+.menu-top .link{display:none}
+.menu nav{display:grid;gap:2px}
+.menu nav button{display:flex;gap:11px;align-items:center;border:0;background:none;padding:10px 12px;border-radius:10px;text-align:left;color:var(--muted);font-weight:600;font-size:.98rem}
+.menu nav button:hover{background:var(--sunk);color:var(--ink)}
+.menu nav button.on{background:var(--accent-soft);color:var(--ink)}
+.menu nav button.on svg{color:var(--accent)}
+.velo{display:none}
+.menuBtn{display:none;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 8px;align-items:center}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .menu{position:fixed;top:0;bottom:0;left:0;width:min(280px,84vw);background:var(--surface);z-index:40;padding:calc(18px + env(safe-area-inset-top,0px)) 12px 18px;transform:translateX(-105%);transition:transform .2s ease;overflow:auto;border-right:1px solid var(--line)}
+  .menu.abierto{transform:none}
+  .menu-top .link{display:inline}
+  .menu.abierto+.velo{display:block;position:fixed;inset:0;background:rgb(0 0 0 / .45);z-index:39}
+  .menuBtn{display:inline-flex}
+}
 .steps{display:flex;gap:4px;overflow:auto hidden;border-bottom:2px solid var(--line)}
 .steps button{border:0;background:none;border-radius:8px 8px 0 0;padding:9px 13px;white-space:nowrap;color:var(--muted);border-bottom:3px solid transparent}
 .steps button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
@@ -433,7 +453,7 @@ function errMsg(e){
 
 /* ---------- Estado ---------- */
 const S={sesion:null,perfil:null,personas:[],tarjetas:[],meses:[],mes:null,mesInfo:null,periodos:[],tx:[],rep:{},descuentos:[],memoria:{},accesos:[],bitacora:[],actualizado:null};
-const ui={filtro:(v=>v==="0"?"todas":v&&v.startsWith("p:")?v:"pend")(lsGet(LS_PEND)),view:"assign",entrada:RECUPERANDO?"nueva":new URLSearchParams(location.search).has("registro")?"registro":"login",recuperando:RECUPERANDO,aviso:"",avisoOk:"",cursor:0,split:null,files:[],toast:null,lock:{},lockFor:null,confirm:null,codigo:null,copyFall:null,busy:false};
+const ui={menu:false,filtro:(v=>v==="0"?"todas":v&&v.startsWith("p:")?v:"pend")(lsGet(LS_PEND)),view:"budget",entrada:RECUPERANDO?"nueva":new URLSearchParams(location.search).has("registro")?"registro":"login",recuperando:RECUPERANDO,aviso:"",avisoOk:"",cursor:0,split:null,files:[],toast:null,lock:{},lockFor:null,confirm:null,codigo:null,copyFall:null,busy:false};
 const esAdmin=()=>S.perfil&&S.perfil.rol==="administrador";
 const cerrado=()=>S.mesInfo&&S.mesInfo.estado==="cerrado";
 const tc=()=>+(S.mesInfo&&S.mesInfo.tipo_cambio)||460;
@@ -630,17 +650,30 @@ function mensajeRegistro(error){
 
 /* ---------- Render general ---------- */
 /* Bitácora de versiones: cada cambio publicado suma una versión arriba de la lista (ver CHANGELOG.md). */
-const VERSIONES=[{"v": "2.9", "fecha": "2026-12-06", "cambios": ["Cualquier gasto, también los de tarjeta y las líneas del estado de cuenta, se puede marcar después como parte de un gasto fijo (por ejemplo, el súper contra \"Supermercado\"): en la lista de Gastos y en la boleta de Asignar. Así no cuenta dos veces.", "Se borró el presupuesto de noviembre, que se había creado por error."]}, {"v": "2.8", "fecha": "2026-12-06", "cambios": ["Gastos fijos: arriba siempre hay un espacio en blanco para agregar uno nuevo (nombre, monto y quincena); los que ya existen bajan, con el más reciente primero."]}, {"v": "2.7", "fecha": "2026-12-06", "cambios": ["Gastos fijos: además de apartarse del 15 o del 30, se pueden apartar mitad y mitad de cada quincena. El plan lo reparte así."]}, {"v": "2.6", "fecha": "2026-12-06", "cambios": ["Jacky ve los gastos fijos solo por nombre y si están pagados o pendientes, sin montos."]}, {"v": "2.5", "fecha": "2026-12-06", "cambios": ["Ya no hay límites escritos por tarjeta o por medio de pago: lo que se puede gastar es el disponible, el salario menos los gastos fijos.", "Todo gasto que no sea fijo, con tarjeta, efectivo, SINPE o débito, sale del disponible; la alerta avisa al 80 % y al pasarte. Si un gasto fijo se pasa de lo presupuestado, el disponible baja.", "Cada quincena tiene un ajuste para un ingreso extra (+) o lo que llegó de menos (−); suma o resta al disponible."]}, {"v": "2.4", "fecha": "2026-12-06", "cambios": ["Arriba dice \"Presupuesto de\" con el mes del presupuesto (diciembre), en vez del mes en que se paga la tarjeta (enero). Toda la app usa ese mismo nombre."]}, {"v": "2.3", "fecha": "2026-12-06", "cambios": ["Lo pagado en efectivo, SINPE o débito cuenta en el presupuesto del mes calendario en que se pagó, sin importar los cortes ni el pago de las tarjetas.", "El presupuesto se llama por su mes: el de diciembre lo financian las quincenas de diciembre y cubre la tarjeta que se paga el 05 de enero (en \"Pago de\", enero)."]}, {"v": "2.2", "fecha": "2026-12-06", "cambios": ["Jacky asigna y reparte gastos entre cualquiera de las personas, por partes iguales, porcentaje o montos, como el administrador.", "Lo que asignó ella lo ve completo y lo puede cambiar; lo que asignó el administrador sigue fijo para ella."]}, {"v": "2.1", "fecha": "2026-12-06", "cambios": ["La alerta es por el presupuesto del mes completo, pagues con tarjeta, efectivo, SINPE o débito: avisa al 80 % y al pasarte.", "Arriba de todo: cuánto te queda del presupuesto del mes, con una sola barra; debajo, cómo va cada parte."]}, {"v": "2.0", "fecha": "2026-12-06", "cambios": ["Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.", "Arriba de todo: cuánto te queda para gastar en el pago, con barras de tarjetas, gasto variable y gastos fijos. Se ponen en alerta al 80 % y al 100 %.", "Gastos: se anota cómo se pagó (tarjeta, efectivo, SINPE o débito) y si es uno de los gastos fijos. Al anotarlo, la app avisa si te acercás o te pasás del presupuesto.", "Los gastos en efectivo, SINPE o débito no entran en el reparto de tarjetas y solo los ven quien los anotó y el administrador.", "Pestaña Presupuesto: el plan por quincena, cuánto sobra o falta, y cómo va el gasto real."]}, {"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
+const VERSIONES=[{"v": "3.0", "fecha": "2026-12-06", "cambios": ["Menú lateral con los módulos: Ingresos, Presupuestos, Gastos, Balance e Inversiones (y Configuración para el administrador). En el teléfono se abre con el botón de arriba a la izquierda.", "Ingresos: el salario de cada quincena y su ajuste se escriben aquí, con el historial de meses anteriores.", "Gastos agrupa las pestañas de siempre: Cargar, Revisar, Asignar, Registrar (antes Gastos) y Resultado.", "Balance e Inversiones quedan en el menú como próximos módulos."]}, {"v": "2.9", "fecha": "2026-12-06", "cambios": ["Cualquier gasto, también los de tarjeta y las líneas del estado de cuenta, se puede marcar después como parte de un gasto fijo (por ejemplo, el súper contra \"Supermercado\"): en la lista de Gastos y en la boleta de Asignar. Así no cuenta dos veces.", "Se borró el presupuesto de noviembre, que se había creado por error."]}, {"v": "2.8", "fecha": "2026-12-06", "cambios": ["Gastos fijos: arriba siempre hay un espacio en blanco para agregar uno nuevo (nombre, monto y quincena); los que ya existen bajan, con el más reciente primero."]}, {"v": "2.7", "fecha": "2026-12-06", "cambios": ["Gastos fijos: además de apartarse del 15 o del 30, se pueden apartar mitad y mitad de cada quincena. El plan lo reparte así."]}, {"v": "2.6", "fecha": "2026-12-06", "cambios": ["Jacky ve los gastos fijos solo por nombre y si están pagados o pendientes, sin montos."]}, {"v": "2.5", "fecha": "2026-12-06", "cambios": ["Ya no hay límites escritos por tarjeta o por medio de pago: lo que se puede gastar es el disponible, el salario menos los gastos fijos.", "Todo gasto que no sea fijo, con tarjeta, efectivo, SINPE o débito, sale del disponible; la alerta avisa al 80 % y al pasarte. Si un gasto fijo se pasa de lo presupuestado, el disponible baja.", "Cada quincena tiene un ajuste para un ingreso extra (+) o lo que llegó de menos (−); suma o resta al disponible."]}, {"v": "2.4", "fecha": "2026-12-06", "cambios": ["Arriba dice \"Presupuesto de\" con el mes del presupuesto (diciembre), en vez del mes en que se paga la tarjeta (enero). Toda la app usa ese mismo nombre."]}, {"v": "2.3", "fecha": "2026-12-06", "cambios": ["Lo pagado en efectivo, SINPE o débito cuenta en el presupuesto del mes calendario en que se pagó, sin importar los cortes ni el pago de las tarjetas.", "El presupuesto se llama por su mes: el de diciembre lo financian las quincenas de diciembre y cubre la tarjeta que se paga el 05 de enero (en \"Pago de\", enero)."]}, {"v": "2.2", "fecha": "2026-12-06", "cambios": ["Jacky asigna y reparte gastos entre cualquiera de las personas, por partes iguales, porcentaje o montos, como el administrador.", "Lo que asignó ella lo ve completo y lo puede cambiar; lo que asignó el administrador sigue fijo para ella."]}, {"v": "2.1", "fecha": "2026-12-06", "cambios": ["La alerta es por el presupuesto del mes completo, pagues con tarjeta, efectivo, SINPE o débito: avisa al 80 % y al pasarte.", "Arriba de todo: cuánto te queda del presupuesto del mes, con una sola barra; debajo, cómo va cada parte."]}, {"v": "2.0", "fecha": "2026-12-06", "cambios": ["Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.", "Arriba de todo: cuánto te queda para gastar en el pago, con barras de tarjetas, gasto variable y gastos fijos. Se ponen en alerta al 80 % y al 100 %.", "Gastos: se anota cómo se pagó (tarjeta, efectivo, SINPE o débito) y si es uno de los gastos fijos. Al anotarlo, la app avisa si te acercás o te pasás del presupuesto.", "Los gastos en efectivo, SINPE o débito no entran en el reparto de tarjetas y solo los ven quien los anotó y el administrador.", "Pestaña Presupuesto: el plan por quincena, cuánto sobra o falta, y cómo va el gasto real."]}, {"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
 function viewNovedades(){
   return `<section class="panel"><div class="row between"><h2>Novedades</h2><span class="pill plain">Versión ${VERSIONES[0].v}</span></div>
     <div class="stack" style="gap:14px">${VERSIONES.map((x,i)=>`<div class="stack" style="gap:4px;${i?"border-top:1px solid var(--line);padding-top:12px":""}"><div class="row" style="gap:8px"><strong class="num">${h(x.v)}</strong><span class="small muted">${showDate(x.fecha)}</span>${i===0?'<span class="pill good">La que tenés</span>':""}</div><ul style="margin:0;padding-left:1.2em" class="small">${x.cambios.map(c=>`<li>${h(c)}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
 }
+/* Menú lateral: un módulo por tema. Gastos agrupa las pestañas de siempre. */
+const MODULOS=[
+  {id:"ingresos",nombre:"Ingresos",admin:true,vistas:[["ingresos","Ingresos"]],icono:'<path d="M12 3v14M6 11l6 6 6-6M4 21h16"/>'},
+  {id:"presupuesto",nombre:"Presupuestos",vistas:[["budget","Presupuesto"]],icono:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 5"/>'},
+  {id:"gastos",nombre:"Gastos",vistas:[["load","Cargar",1],["review","Revisar",1],["assign","Asignar"],["exp","Registrar"],["result","Resultado"]],extra:["cotejar"],icono:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'},
+  {id:"balance",nombre:"Balance",admin:true,vistas:[["balance","Balance"]],icono:'<path d="M12 4v16M5 8h14M5 8l-3 7h6zM19 8l-3 7h6z"/>'},
+  {id:"inversiones",nombre:"Inversiones",admin:true,vistas:[["inversiones","Inversiones"]],icono:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'},
+  {id:"config",nombre:"Configuración",admin:true,vistas:[["people","Personas"],["access","Accesos"],["log","Bitácora"]],icono:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'}];
+const modulosVisibles=()=>MODULOS.filter(m=>!m.admin||esAdmin());
+const moduloDe=v=>MODULOS.find(m=>m.vistas.some(x=>x[0]===v)||(m.extra||[]).includes(v));
 function tabs(){
-  const t=[["budget","Presupuesto"]];
-  if(esAdmin())t.push(["load","Cargar"],["review","Revisar"]);
-  t.push(["assign","Asignar"],["exp","Gastos"],["result","Resultado"]);
-  if(esAdmin())t.push(["people","Personas"],["access","Accesos"],["log","Bitácora"]);
-  return t;
+  const m=moduloDe(ui.view);if(!m)return [];
+  return m.vistas.filter(x=>!x[2]||esAdmin()).map(x=>[x[0],x[1]]);
+}
+function menuHtml(){
+  const cur=(moduloDe(ui.view)||{}).id;
+  return `<aside class="menu ${ui.menu?"abierto":""}" id="menu" aria-label="Módulos"><div class="menu-top"><strong>Finanzas</strong><button class="link small" data-act="menuCerrar">Cerrar</button></div>
+    <nav>${modulosVisibles().map(m=>`<button data-act="modulo" data-v="${m.id}" class="${cur===m.id?"on":""}" ${cur===m.id?'aria-current="page"':""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m.icono}</svg>${h(m.nombre)}</button>`).join("")}</nav></aside>
+    <div class="velo" data-act="menuCerrar"></div>`;
 }
 function render(){
   const a=document.activeElement,aid=a&&a.id;
@@ -648,7 +681,9 @@ function render(){
   if(!S.sesion||ui.recuperando){app.innerHTML=`<header class="top"><h1>Finanzas</h1></header>`+viewEntrada();renderToast();return;}
   const q_=cola(),left=q_.filter(t=>!asignada(t)).length;
   const meses=[...new Set([S.mes,...S.meses.map(m=>m.mes)])].sort().reverse();
-  app.innerHTML=`<header class="top"><h1>Finanzas</h1>
+  const mod=moduloDe(ui.view),pestanas=tabs();
+  app.innerHTML=`<div class="shell">${menuHtml()}<div class="main">
+    <header class="top"><div class="row" style="gap:10px"><button class="menuBtn" data-act="menuAbrir" aria-label="Abrir el menú" aria-controls="menu" aria-expanded="${!!ui.menu}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>${mod?h(mod.nombre):"Finanzas"}</h1></div>
     <div class="row">
       <label for="mesSel">Presupuesto de <select id="mesSel">${meses.map(m=>`<option value="${m}" ${m===S.mes?"selected":""}>${h(presMes(m))}</option>`).join("")}</select></label>
       ${cerrado()?'<span class="pill plain">Mes cerrado</span>':""}
@@ -658,10 +693,10 @@ function render(){
       <button class="link small" data-act="salir">Salir</button>
       <button class="link small" data-act="go" data-v="novedades" title="Ver novedades">v${VERSIONES[0].v}</button>
     </div></header>
-    ${heroHtml()}
-    <nav class="steps" aria-label="Secciones">${tabs().map(([k,l])=>`<button data-act="go" data-v="${k}" class="${ui.view===k?"on":""}" ${ui.view===k?'aria-current="page"':""}>${l}${k==="assign"&&q_.length?` <span class="small muted">(${q_.length-left}/${q_.length})</span>`:""}</button>`).join("")}</nav>
+    ${mod&&mod.id!=="config"?heroHtml():""}
+    ${pestanas.length>1?`<nav class="steps" aria-label="Secciones">${pestanas.map(([k,l])=>`<button data-act="go" data-v="${k}" class="${ui.view===k?"on":""}" ${ui.view===k?'aria-current="page"':""}>${l}${k==="assign"&&q_.length?` <span class="small muted">(${q_.length-left}/${q_.length})</span>`:""}</button>`).join("")}</nav>`:""}
     ${cerrado()?`<div class="banner"><span>Este mes está cerrado: solo se puede ver.</span>${esAdmin()?'<button data-act="reabrir">Reabrir el mes</button>':""}</div>`:""}
-    <main id="view">${({load:viewLoad,review:viewReview,assign:viewAssign,exp:viewExpenses,result:viewResult,people:viewPeople,access:viewAccess,log:viewLog,novedades:viewNovedades,cotejar:viewCotejar,budget:viewBudget}[ui.view]||viewAssign)()}</main>`;
+    <main id="view">${({load:viewLoad,review:viewReview,assign:viewAssign,exp:viewExpenses,result:viewResult,people:viewPeople,access:viewAccess,log:viewLog,novedades:viewNovedades,cotejar:viewCotejar,budget:viewBudget,ingresos:viewIngresos,balance:viewBalance,inversiones:viewInversiones}[ui.view]||viewBudget)()}</main></div></div>`;
   setEstado();
   if(aid){const el=document.getElementById(aid);if(el)el.focus();}
   renderToast();
@@ -1070,7 +1105,7 @@ function viewBudget(){
   if(!R)return `<section class="panel"><h2>Presupuesto de ${h(presMes())}</h2>
     <p class="muted">Lo financian las quincenas del 15 y del 30 de ${h(presMes().split(" ")[0])}. Cubre lo que pagues en efectivo, SINPE o débito durante ${h(presMes().split(" ")[0])} y la tarjeta que se paga el 05 de ${h(mesLabel(S.mes).split(" ")[0])}.</p>
     ${esAdmin()?(cerrado()?'<p class="muted">El mes está cerrado.</p>':`<p class="small muted">Se copia el salario y los gastos fijos del presupuesto anterior; después los ajustás.</p><div><button class="primary" data-act="presPrep">Armar el presupuesto</button></div>`):'<p class="muted">El administrador todavía no armó este presupuesto.</p>'}</section>`;
-  const P=R.P,inp=(campo,val,label,ph)=>`<label class="campo" for="pr-${campo}">${label}<input id="pr-${campo}" class="num" type="text" inputmode="${ph?"text":"decimal"}" data-pres="${campo}" value="${+val?(+val<0?"-":"")+group(Math.abs(+val)):ph?"":"0"}" placeholder="${ph||""}" ${ro?"disabled":""}></label>`;
+  const P=R.P;
   const i15=(+(row&&row.salario_15)||0)+(+(row&&row.ajuste_15)||0),i30=(+(row&&row.salario_30)||0)+(+(row&&row.ajuste_30)||0);
   const linea=(nombre,g,l,parte)=>{const n=nivel(g,l);if(parte)n.cls="plain";return `<div class="stack" style="gap:4px"><div class="row between small"><strong>${h(nombre)}</strong><span><span class="num">${money(g)}</span>${l?` de <span class="num">${money(l)}</span>`:""} ${n.pct!=null?`<span class="pill ${n.cls}">${Math.round(n.pct*100)} %</span>`:""}</span></div>${barra(g,l,n.cls)}<span class="small muted">${estadoTxt(g,l)}</span></div>`;};
   /* Mitad y mitad (aparta 0): la mitad de cada quincena; si el monto es impar, el colón que sobra va al 15. */
@@ -1089,12 +1124,10 @@ function viewBudget(){
       <p class="small muted">El disponible es el salario menos los gastos fijos. Todo lo que gastes que no sea un gasto fijo, con tarjeta, efectivo, SINPE o débito, sale de aquí. Avisa al 80 % y al pasarte.</p>
       <div class="plan"><div><span>Con tarjeta</span><span class="num">${money(+P.tarjetas)}</span></div><div><span>Efectivo, SINPE y débito</span><span class="num">${money(+P.variable)}</span></div></div>
       ${P.fijos.length&&esAdmin()?linea("Gastos fijos",R.fijosPag,R.fijosMonto,true):""}</section>
-    ${esAdmin()?`<section class="panel"><h3>Salario</h3>
-      <div class="expform">${inp("salario_15",row&&row.salario_15,"Quincena del 15")}${inp("ajuste_15",row&&row.ajuste_15,"Ajuste del 15 (+ o −)","+ extra o − de menos")}
-        ${inp("salario_30",row&&row.salario_30,"Quincena del 30")}${inp("ajuste_30",row&&row.ajuste_30,"Ajuste del 30 (+ o −)","+ extra o − de menos")}</div>
-      <p class="small muted">El ajuste es para ese mes nada más: un ingreso extra se escribe en positivo y lo que llegó de menos, en negativo (por ejemplo −25.000). No se copia al presupuesto siguiente.</p></section>`:""}
+    ${esAdmin()&&R.ing!=null?`<section class="panel"><div class="row between"><h3>Ingreso del mes</h3><strong class="num">${money(R.ing)}</strong></div>
+      <div class="row between small"><span class="muted">Quincena del 15 ${money(i15)} · quincena del 30 ${money(i30)}</span><button class="link small" data-act="modulo" data-v="ingresos">Cambiar en Ingresos</button></div></section>`:""}
     <section class="panel"><div class="row between"><h3>Gastos fijos · ${P.fijos.length}</h3></div>
-      <p class="small muted">Un gasto pagado con cualquier medio se marca como fijo al anotarlo en Gastos; entonces cuenta aquí y no contra el disponible.${esAdmin()?' "Se aparta del" dice de qué quincena se guarda la plata: del 15, del 30, o mitad y mitad.':""}</p>
+      <p class="small muted">Un gasto pagado con cualquier medio se marca como fijo al anotarlo en Gastos → Registrar; entonces cuenta aquí y no contra el disponible.${esAdmin()?' "Se aparta del" dice de qué quincena se guarda la plata: del 15, del 30, o mitad y mitad.':""}</p>
       ${ro?"":`<form class="fijo nuevo" data-form="fijoNuevo" aria-label="Agregar un gasto fijo">
         <input id="nfNombre" class="fn" type="text" autocomplete="off" placeholder="Gasto fijo nuevo (ej. Luz)" aria-label="Nombre del gasto fijo nuevo" required>
         <label class="small muted fm" for="nfMonto">Monto<input id="nfMonto" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
@@ -1113,6 +1146,32 @@ function fijoSelect(t,id){
   const fs=(S.fijos||[]).filter(x=>x.mes===t.mes);
   if(!fs.length&&!t.fijo)return "";
   return `<select ${id?`id="${id}"`:""} data-mf="${t.id}" aria-label="Gasto fijo de ${h(t.desc)}" ${cerrado()?"disabled":""}><option value="">${t.medio==="tarjeta"?"No es fijo":"Gasto variable"}</option>${fs.map(x=>`<option value="${x.id}" ${t.fijo===x.id?"selected":""}>${h(x.nombre)}</option>`).join("")}</select>`;
+}
+function presInput(campo,val,label,ph,ro){return `<label class="campo" for="pr-${campo}">${label}<input id="pr-${campo}" class="num" type="text" inputmode="${ph?"text":"decimal"}" data-pres="${campo}" value="${+val?(+val<0?"-":"")+group(Math.abs(+val)):ph?"":"0"}" placeholder="${ph||""}" ${ro?"disabled":""}></label>`;}
+/* ---------- Ingresos ---------- */
+function viewIngresos(){
+  const R=presResumen(),row=S.presRow,ro=cerrado();
+  if(!R||!row)return `<section class="panel"><h2>Ingreso de ${h(presMes())}</h2><p class="muted">El ingreso vive en el presupuesto del mes. ${cerrado()?"El mes está cerrado.":"Armalo primero: se copia el salario y los gastos fijos del presupuesto anterior."}</p>${cerrado()?"":`<div><button class="primary" data-act="presPrep">Armar el presupuesto de ${h(presMes())}</button></div>`}</section>`;
+  const i15=(+row.salario_15||0)+(+row.ajuste_15||0),i30=(+row.salario_30||0)+(+row.ajuste_30||0);
+  const hist=(S.ingresos||[]).map(x=>x.mes===S.mes?{...x,...row}:x);
+  return `<div class="stack">
+    <section class="panel"><div class="row between"><h2>Ingreso de ${h(presMes())}</h2><strong class="num">${money(i15+i30)}</strong></div>
+      <p class="small muted">Un salario en dos quincenas. El ajuste es para ese mes nada más: un ingreso extra va en positivo y lo que llegó de menos en negativo (por ejemplo −25.000); no se copia al mes siguiente.</p>
+      <div class="expform">${presInput("salario_15",row.salario_15,"Quincena del 15","",ro)}${presInput("ajuste_15",row.ajuste_15,"Ajuste del 15 (+ o −)","+ extra o − de menos",ro)}
+        ${presInput("salario_30",row.salario_30,"Quincena del 30","",ro)}${presInput("ajuste_30",row.ajuste_30,"Ajuste del 30 (+ o −)","+ extra o − de menos",ro)}</div>
+      <div class="plan"><div><span>Quincena del 15</span><span class="num">${money(i15)}</span></div><div><span>Quincena del 30</span><span class="num">${money(i30)}</span></div><div class="pt"><span>Total del mes</span><strong class="num">${money(i15+i30)}</strong></div></div></section>
+    ${hist.length?`<section class="panel"><h3>Meses anteriores</h3><div class="tscroll"><table><thead><tr><th>Mes</th><th class="r">Quincena del 15</th><th class="r">Quincena del 30</th><th class="r">Total</th></tr></thead><tbody>
+      ${hist.map(x=>{const a=(+x.salario_15||0)+(+x.ajuste_15||0),b=(+x.salario_30||0)+(+x.ajuste_30||0);return `<tr${x.mes===S.mes?' style="font-weight:700"':""}><td>${h(presMes(x.mes))}</td><td class="r num">${money(a)}</td><td class="r num">${money(b)}</td><td class="r num">${money(a+b)}</td></tr>`;}).join("")}</tbody></table></div></section>`:""}
+  </div>`;
+}
+/* ---------- Próximos módulos ---------- */
+function viewBalance(){
+  return `<section class="panel"><h2>Balance</h2><span class="pill plain" style="justify-self:start">Próximamente</span>
+    <p class="muted">Lo que tienen (cuentas, ahorros, bienes) contra lo que deben (préstamos, tarjetas), para ver el patrimonio de la casa mes a mes. Lo armamos en el próximo módulo.</p></section>`;
+}
+function viewInversiones(){
+  return `<section class="panel"><h2>Inversiones</h2><span class="pill plain" style="justify-self:start">Próximamente</span>
+    <p class="muted">Dónde está invertida la plata, cuánto se aporta cada mes y cómo rinde. Ya hay gastos fijos para inversión y pensión voluntaria en el presupuesto; aquí se va a ver a dónde llegan.</p></section>`;
 }
 function expMes(){const f=ui.exp||{},fecha=f.date||todayIso();return (f.medio||"tarjeta")==="tarjeta"?mesDePago(fecha,f.card||"visa"):mesDeSalario(fecha);}
 function fijoOptions(){
@@ -1378,7 +1437,10 @@ function viewLog(){
 
 /* ---------- Acciones ---------- */
 const acts={
-  go:async v=>{ui.view=v;ui.split=null;ui.confirm=null;ui.copyFall=null;if(v==="log"){try{S.bitacora=await q(sb.from("bitacora").select("*").order("id",{ascending:false}).limit(150));}catch(e){toast(errMsg(e));}}render();window.scrollTo(0,0);},
+  modulo:v=>{const m=MODULOS.find(x=>x.id===v);if(!m)return;const vis=m.vistas.filter(x=>!x[2]||esAdmin());ui.menu=false;acts.go(vis[0][0]);},
+  menuAbrir:()=>{ui.menu=true;render();document.querySelector("#menu nav button")?.focus();},
+  menuCerrar:()=>{ui.menu=false;render();},
+  go:async v=>{ui.menu=false;if(v==="ingresos"&&esAdmin()){try{S.ingresos=await q(sb.from("presupuestos").select("mes,salario_15,salario_30,ajuste_15,ajuste_30").order("mes",{ascending:false}));}catch(e){S.ingresos=[];}}ui.view=v;ui.split=null;ui.confirm=null;ui.copyFall=null;if(v==="log"){try{S.bitacora=await q(sb.from("bitacora").select("*").order("id",{ascending:false}).limit(150));}catch(e){toast(errMsg(e));}}render();window.scrollTo(0,0);},
   entrada:v=>{ui.entrada=v;ui.aviso="";ui.avisoOk="";if(v!=="nueva")ui.recuperando=false;render();},
   salir:async()=>{await sb.auth.signOut();},
   undo:()=>{const u=ui.toast&&ui.toast.undo;ui.toast=null;renderToast();if(u)u();},

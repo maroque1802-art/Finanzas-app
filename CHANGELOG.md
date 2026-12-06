@@ -2,6 +2,13 @@
 
 Cada cambio publicado en la app suma una versión. El número se ve arriba en la app, a la par de *Salir*; al tocarlo se abre esta lista.
 
+## 3.0 · 06/12/2026
+
+- Menú lateral con los módulos: Ingresos, Presupuestos, Gastos, Balance e Inversiones (y Configuración para el administrador). En el teléfono se abre con el botón de arriba a la izquierda.
+- Ingresos: el salario de cada quincena y su ajuste se escriben aquí, con el historial de meses anteriores.
+- Gastos agrupa las pestañas de siempre: Cargar, Revisar, Asignar, Registrar (antes Gastos) y Resultado.
+- Balance e Inversiones quedan en el menú como próximos módulos.
+
 ## 2.9 · 06/12/2026
 
 - Cualquier gasto, también los de tarjeta y las líneas del estado de cuenta, se puede marcar después como parte de un gasto fijo (por ejemplo, el súper contra "Supermercado"): en la lista de Gastos y en la boleta de Asignar. Así no cuenta dos veces.
