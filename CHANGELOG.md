@@ -2,6 +2,10 @@
 
 Cada cambio publicado en la app suma una versión. El número se ve arriba en la app, a la par de *Salir*; al tocarlo se abre esta lista.
 
+## 2.6 · 06/12/2026
+
+- Jacky ve los gastos fijos solo por nombre y si están pagados o pendientes, sin montos.
+
 ## 2.5 · 06/12/2026
 
 - Ya no hay límites escritos por tarjeta o por medio de pago: lo que se puede gastar es el disponible, el salario menos los gastos fijos.
