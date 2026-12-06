@@ -2,6 +2,11 @@
 
 Cada cambio publicado en la app suma una versión. El número se ve arriba en la app, a la par de *Salir*; al tocarlo se abre esta lista.
 
+## 2.3 · 06/12/2026
+
+- Lo pagado en efectivo, SINPE o débito cuenta en el presupuesto del mes calendario en que se pagó, sin importar los cortes ni el pago de las tarjetas.
+- El presupuesto se llama por su mes: el de diciembre lo financian las quincenas de diciembre y cubre la tarjeta que se paga el 05 de enero (en "Pago de", enero).
+
 ## 2.2 · 06/12/2026
 
 - Jacky asigna y reparte gastos entre cualquiera de las personas, por partes iguales, porcentaje o montos, como el administrador.
