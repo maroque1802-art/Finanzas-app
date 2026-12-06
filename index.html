@@ -141,6 +141,18 @@ kbd.k{font:500 .75rem var(--mono);border:1px solid var(--line);border-radius:4px
 .hero .lbl{font-size:.875rem;opacity:.85}
 .hero .big{font-family:var(--mono);font-weight:500;font-size:clamp(2rem,9vw,2.9rem);letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
 .hero .sub{font-size:.8125rem;opacity:.85}
+.hero .hbars{display:grid;gap:8px;margin-top:10px}
+.hero .hrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:.875rem}
+.hero .hrow .bar{grid-column:1/-1}
+.bar{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:currentColor}
+.panel .bar.good i{background:var(--good)}.panel .bar.warn i{background:var(--warn)}.panel .bar.bad i{background:var(--bad)}
+.hero .bar.warn i,.hero .bar.bad i{background:repeating-linear-gradient(45deg,currentColor 0 6px,color-mix(in srgb,currentColor 55%,transparent) 6px 12px)}
+.hero .hpill{background:var(--surface)}
+.plan{display:grid}.plan>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.plan>div>span:first-child{display:grid;gap:2px}.plan .pt{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
+.fijo{display:grid;grid-template-columns:1fr auto;gap:8px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fijo .fn{grid-column:1/-1;font-weight:700}.fijo label{display:grid;gap:3px}.fijo .fm input{width:100%;text-align:right}.fijo .fe{grid-column:1/-1}
 .hero .tot .sub{font-family:var(--body)}.hero .tot strong{font-size:1.125rem}
 .hero .tot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);margin-top:8px;padding-top:8px;font-size:.9375rem}
 .keys{color:var(--muted);font-size:.8125rem;display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -437,6 +449,9 @@ const colorOf=id=>{const i=S.personas.findIndex(p=>String(p.id)===String(id));re
 const mesLabel=m=>monthLabel(m)||"Sin mes";
 const firstOfMonth=iso=>iso?iso.slice(0,7)+"-01":null;
 function sumarMes(iso,n){const [y,m]=iso.split("-").map(Number);const d=new Date(y,m-1+n,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-01`;}
+/* Efectivo, SINPE o débito: del 15 de un mes al 14 del siguiente es el pago de ese siguiente mes (lo financian las quincenas del 15 y 30). */
+const mesDeSalario=fecha=>sumarMes(firstOfMonth(fecha),+fecha.slice(8)>=15?1:0);
+const MEDIOS={tarjeta:"Tarjeta",efectivo:"Efectivo",sinpe:"SINPE",debito:"Débito"};
 function mesDePago(fecha,card){
   const t=S.tarjetas.find(x=>x.id===card)||{dia_corte:21};
   return sumarMes(firstOfMonth(fecha),+fecha.slice(8)>t.dia_corte?2:1);
@@ -444,12 +459,13 @@ function mesDePago(fecha,card){
 
 function mapTx(r){
   return {id:r.id,mes:r.mes,card:r.tarjeta,stmt:r.periodo_id,date:r.fecha||"",desc:r.comercio,amt:+r.monto,cur:r.moneda,kind:r.tipo,origen:r.origen,estado:r.estado,
-    plastic:r.plastico,holder:r.titular,key:r.clave_comercio,conc:r.conciliada_con,modo:r.reparto_modo,regBy:r.registrado_por,repPor:r.reparto_por};
+    plastic:r.plastico,holder:r.titular,key:r.clave_comercio,conc:r.conciliada_con,modo:r.reparto_modo,regBy:r.registrado_por,repPor:r.reparto_por,
+    medio:r.medio||"tarjeta",fijo:r.fijo_id||null};
 }
 const periodoDe=card=>S.periodos.find(p=>p.tarjeta===card);
 const periodoConfirmado=card=>{const p=periodoDe(card);return !!(p&&p.confirmado);};
 /* Cuenta para el reparto: líneas confirmadas del estado y gastos manuales que todavía no tienen estado confirmado. */
-const cuenta=t=>t.mes===S.mes&&t.estado==="confirmada"&&(t.origen==="pdf"||(!t.conc&&!periodoConfirmado(t.card)));
+const cuenta=t=>t.medio==="tarjeta"&&t.mes===S.mes&&t.estado==="confirmada"&&(t.origen==="pdf"||(!t.conc&&!periodoConfirmado(t.card)));
 const colones=t=>Math.round(t.cur==="USD"?t.amt*tc():t.amt);
 const montos=t=>{const r=S.rep[t.id];if(!r)return {};return Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v.monto]));};
 const pesos=t=>{const r=S.rep[t.id];if(!r)return null;return Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v.peso]));};
@@ -534,6 +550,12 @@ async function cargarMes(){
   S.rep={};for(const r of rep)(S.rep[r.transaccion_id]=S.rep[r.transaccion_id]||{})[r.persona_id]={peso:+r.peso,monto:+r.monto};
   S.descuentos=desc.map(d=>({id:d.id,name:d.concepto,total:+(d.total??d.monto),orden:d.orden,parts:{}}));
   for(const p of dp){const d=S.descuentos.find(x=>x.id===p.descuento_id);if(d)d.parts[p.persona_id]=+p.monto;}
+  /* Presupuesto: cómo va (para todas), los gastos fijos de este pago y del siguiente (para marcar gastos) y, el administrador, el salario y los límites. */
+  const [pres,fijos,presRow]=await Promise.all([
+    q(sb.rpc("estado_presupuesto",{p_mes:m})).catch(()=>null),
+    q(sb.from("fijos").select("*").gte("mes",m).lte("mes",sumarMes(m,1)).order("orden").order("id")).catch(()=>[]),
+    esAdmin()?q(sb.from("presupuestos").select("*").eq("mes",m)).catch(()=>[]):Promise.resolve([])]);
+  S.pres=pres;S.fijos=fijos||[];S.presRow=(presRow||[])[0]||null;
   if(esAdmin()){
     S.accesos=await q(sb.rpc("estado_accesos"));
     if(ui.view==="log")S.bitacora=await q(sb.from("bitacora").select("*").order("id",{ascending:false}).limit(150));
@@ -603,13 +625,13 @@ function mensajeRegistro(error){
 
 /* ---------- Render general ---------- */
 /* Bitácora de versiones: cada cambio publicado suma una versión arriba de la lista (ver CHANGELOG.md). */
-const VERSIONES=[{"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
+const VERSIONES=[{"v": "2.0", "fecha": "2026-12-06", "cambios": ["Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.", "Arriba de todo: cuánto te queda para gastar en el pago, con barras de tarjetas, gasto variable y gastos fijos. Se ponen en alerta al 80 % y al 100 %.", "Gastos: se anota cómo se pagó (tarjeta, efectivo, SINPE o débito) y si es uno de los gastos fijos. Al anotarlo, la app avisa si te acercás o te pasás del presupuesto.", "Los gastos en efectivo, SINPE o débito no entran en el reparto de tarjetas y solo los ven quien los anotó y el administrador.", "Pestaña Presupuesto: el plan por quincena, cuánto sobra o falta, y cómo va el gasto real."]}, {"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
 function viewNovedades(){
   return `<section class="panel"><div class="row between"><h2>Novedades</h2><span class="pill plain">Versión ${VERSIONES[0].v}</span></div>
     <div class="stack" style="gap:14px">${VERSIONES.map((x,i)=>`<div class="stack" style="gap:4px;${i?"border-top:1px solid var(--line);padding-top:12px":""}"><div class="row" style="gap:8px"><strong class="num">${h(x.v)}</strong><span class="small muted">${showDate(x.fecha)}</span>${i===0?'<span class="pill good">La que tenés</span>':""}</div><ul style="margin:0;padding-left:1.2em" class="small">${x.cambios.map(c=>`<li>${h(c)}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
 }
 function tabs(){
-  const t=[];
+  const t=[["budget","Presupuesto"]];
   if(esAdmin())t.push(["load","Cargar"],["review","Revisar"]);
   t.push(["assign","Asignar"],["exp","Gastos"],["result","Resultado"]);
   if(esAdmin())t.push(["people","Personas"],["access","Accesos"],["log","Bitácora"]);
@@ -634,24 +656,44 @@ function render(){
     ${heroHtml()}
     <nav class="steps" aria-label="Secciones">${tabs().map(([k,l])=>`<button data-act="go" data-v="${k}" class="${ui.view===k?"on":""}" ${ui.view===k?'aria-current="page"':""}>${l}${k==="assign"&&q_.length?` <span class="small muted">(${q_.length-left}/${q_.length})</span>`:""}</button>`).join("")}</nav>
     ${cerrado()?`<div class="banner"><span>Este mes está cerrado: solo se puede ver.</span>${esAdmin()?'<button data-act="reabrir">Reabrir el mes</button>':""}</div>`:""}
-    <main id="view">${({load:viewLoad,review:viewReview,assign:viewAssign,exp:viewExpenses,result:viewResult,people:viewPeople,access:viewAccess,log:viewLog,novedades:viewNovedades,cotejar:viewCotejar}[ui.view]||viewAssign)()}</main>`;
+    <main id="view">${({load:viewLoad,review:viewReview,assign:viewAssign,exp:viewExpenses,result:viewResult,people:viewPeople,access:viewAccess,log:viewLog,novedades:viewNovedades,cotejar:viewCotejar,budget:viewBudget}[ui.view]||viewAssign)()}</main>`;
   setEstado();
   if(aid){const el=document.getElementById(aid);if(el)el.focus();}
   renderToast();
 }
 /* Control del gasto: lo que lleva anotado quien abre la app, siempre a la vista. El administrador ve además el total del pago. */
+/* ---------- Presupuesto de la casa ---------- */
+const nivel=(g,l)=>{if(!l)return {pct:null,cls:"plain"};const p=g/l;return {pct:p,cls:p>=1?"bad":p>=.8?"warn":"good"};};
+function presResumen(){
+  const P=S.pres;if(!P||!P.hay_presupuesto)return null;
+  const fijosMonto=P.fijos.reduce((a,f)=>a+ +f.monto,0),fijosPag=P.fijos.reduce((a,f)=>a+ +f.pagado,0);
+  const ing=P.ingreso?(+P.ingreso.q15)+(+P.ingreso.q30):null;
+  const items=[{k:"tarjetas",nombre:"Tarjetas",g:+P.tarjetas,l:+P.limite_tarjetas},{k:"variable",nombre:"Efectivo, SINPE y débito",g:+P.variable,l:+P.limite_variable},
+    ...P.fijos.map(f=>({k:"fijo"+f.id,nombre:f.nombre,g:+f.pagado,l:+f.monto,fijo:true}))];
+  return {P,ing,fijosMonto,fijosPag,items,queda:(+P.limite_tarjetas-P.tarjetas)+(+P.limite_variable-P.variable),
+    plan:ing==null?null:ing-fijosMonto-P.limite_tarjetas-P.limite_variable,real:ing==null?null:ing-fijosPag-P.tarjetas-P.variable};
+}
+function barra(g,l,cls){const p=l?Math.min(1,g/l):0;return `<span class="bar ${cls}" role="img" aria-label="${l?Math.round(g/l*100):0} %"><i style="width:${(p*100).toFixed(1)}%"></i></span>`;}
+function estadoTxt(g,l){if(!l)return g?`${money(g)} sin límite`:"Sin límite";const r=l-g;return r>=0?`Quedan ${money(r)}`:`Te pasaste ${money(-r)}`;}
 function heroHtml(){
-  const id=yo();if(!id||!S.personas.some(p=>String(p.id)===id))return "";
-  const T=totales(),d=T.per[id]||{total:0,disc:0};
-  const fut={};for(const t of S.tx)if(t.origen==="manual"&&t.mes>S.mes&&!t.conc){const m=montos(t)[id];if(m)fut[t.mes]=(fut[t.mes]||0)+m;}
-  const futTxt=Object.keys(fut).sort().map(m=>`${money(fut[m])} para el pago de ${h(mesLabel(m))}`).join(" · ");
-  const pend=cola().filter(t=>!asignada(t)).length;
-  return `<section class="hero" aria-label="Lo que llevás anotado">
-    <span class="lbl">Llevás anotado · pago de ${h(mesLabel(S.mes))}</span>
-    <span class="big num">${money(d.total)}</span>
-    <span class="sub">${d.disc?`Con descuentos, debés poner <strong class="num">${money(d.total-d.disc)}</strong>`:"&nbsp;"}${futTxt?`${d.disc?" · ":""}Además ${futTxt}`:""}</span>
-    ${esAdmin()?`<div class="tot"><span>Total del pago</span><span class="num"><strong>${money(T.all)}</strong>${T.none?` <span class="sub">· sin asignar ${money(T.none)}</span>`:""}</span></div>`
-      :pend?`<div class="tot"><span>${pend===1?"1 línea sin asignar":`${pend} líneas sin asignar`}</span><button class="link small" data-act="go" data-v="assign" style="color:inherit">Revisar</button></div>`:""}
+  const R=presResumen(),id=yo(),conPersona=id&&S.personas.some(p=>String(p.id)===id);
+  const T=conPersona||esAdmin()?totales():null,d=conPersona?T.per[id]:null;
+  const parte=d?`<div class="tot"><span>Tu parte de las tarjetas</span><span class="num"><strong>${money(d.total)}</strong>${esAdmin()&&T.none?` <span class="sub">· sin asignar ${money(T.none)}</span>`:""}</span></div>`:"";
+  if(!R)return esAdmin()?`<section class="hero" aria-label="Presupuesto"><span class="lbl">Presupuesto · pago de ${h(mesLabel(S.mes))}</span>
+      <span class="sub" style="font-size:1rem;opacity:1">Todavía no armaste el presupuesto de este pago.</span><div><button class="small" data-act="go" data-v="budget" style="margin-top:6px">Armar el presupuesto</button></div>${parte}</section>`
+    :d?`<section class="hero" aria-label="Lo que llevás anotado"><span class="lbl">Llevás anotado · pago de ${h(mesLabel(S.mes))}</span><span class="big num">${money(d.total)}</span></section>`:"";
+  const alertas=R.items.filter(x=>x.l&&(x.fijo?x.g>x.l:x.g/x.l>=.8)).map(x=>`<span class="pill ${x.g>=x.l?"bad":"warn"} hpill">${h(x.nombre)} ${x.fijo?`pasado ${money(x.g-x.l)}`:`${Math.round(x.g/x.l*100)} %`}</span>`).join("");
+  const fila=(nombre,g,l,cls)=>`<div class="hrow"><span class="hn">${h(nombre)}</span><span class="num hv">${money(g)}${l?` <span class="sub">de ${money(l)}</span>`:""}</span>${barra(g,l,cls)}</div>`;
+  return `<section class="hero" aria-label="Presupuesto">
+    <span class="lbl">Te queda para gastar · pago de ${h(mesLabel(S.mes))}</span>
+    <span class="big num">${money(R.queda)}</span>
+    <span class="sub">En tarjetas y en efectivo, SINPE o débito, según los límites del presupuesto.</span>
+    ${alertas?`<div class="row" style="gap:6px;margin-top:6px">${alertas}</div>`:""}
+    <div class="hbars">${fila("Tarjetas",R.P.tarjetas,R.P.limite_tarjetas,nivel(R.P.tarjetas,R.P.limite_tarjetas).cls)}
+      ${fila("Efectivo, SINPE y débito",R.P.variable,R.P.limite_variable,nivel(R.P.variable,R.P.limite_variable).cls)}
+      ${R.P.fijos.length?fila("Gastos fijos pagados",R.fijosPag,R.fijosMonto,nivel(R.fijosPag,R.fijosMonto).cls==="bad"?"bad":"good"):""}</div>
+    ${R.ing!=null?`<div class="tot"><span>Salario del pago</span><span class="num"><strong>${money(R.ing)}</strong> <span class="sub">· ${R.real>=0?`sin gastar ${money(R.real)}`:`gastado de más ${money(-R.real)}`}</span></span></div>`:""}
+    ${parte}
   </section>`;
 }
 function renderToast(){
@@ -945,6 +987,7 @@ function candidato(g){
   return pos.length?{t:pos[0],exacta:false}:null;
 }
 function estadoGasto(g){
+  if(g.medio!=="tarjeta"){const f=(S.fijos||[]).find(x=>x.id===g.fijo);return {cls:"plain",label:f?`Fijo: ${f.nombre}`:"Gasto variable",hint:`${MEDIOS[g.medio]} · pago de ${mesLabel(g.mes)}`};}
   if(g.conc){const t=S.tx.find(x=>x.id===g.conc);return {cls:"good",label:"Ya está en el estado",hint:t?`${t.desc}, ${showDate(t.date)}`:""};}
   const c=g.mes===S.mes?candidato(g):null;
   if(c)return {cls:"warn",label:c.exacta?"Coincide con el estado":"Posible coincidencia",hint:`${cardOf(c.t.card).short}: ${c.t.desc}, ${showDate(c.t.date)}, ${money(c.t.amt,c.t.cur)}`,cand:c.t};
@@ -961,7 +1004,7 @@ function cotejo(card){
   const no=rechazos(),tomadas=new Set(S.tx.filter(x=>x.origen==="manual"&&x.conc).map(x=>x.conc));
   const mio=g=>esAdmin()||g.regBy===S.sesion.user.id;
   const P=S.tx.filter(t=>t.origen==="pdf"&&t.mes===S.mes&&t.estado==="confirmada"&&(t.kind==="compra"||t.kind==="cargo")&&!tomadas.has(t.id)&&(!card||t.card===card));
-  const G=S.tx.filter(g=>g.origen==="manual"&&!g.conc&&g.date&&mio(g)&&(!card||g.card===card||P.some(t=>Math.abs(t.amt-g.amt)<.01)));
+  const G=S.tx.filter(g=>g.origen==="manual"&&g.medio==="tarjeta"&&!g.conc&&g.date&&mio(g)&&(!card||g.card===card||P.some(t=>Math.abs(t.amt-g.amt)<.01)));
   const dias=(a,b)=>Math.abs(daysBetween(a.date,b.date));
   const exactas=g=>P.filter(t=>t.card===g.card&&t.cur===g.cur&&Math.abs(t.amt-g.amt)<.01&&t.date&&dias(t,g)<=5&&!no.has(`${g.id}:${t.id}`));
   const score=(g,t)=>dias(t,g)-(merchantKey(t.desc)===merchantKey(g.desc)?10:0)-(Math.abs(t.amt-g.amt)<.01?20:0)-(t.card===g.card?5:0);
@@ -1013,8 +1056,51 @@ function viewCotejar(){
       ${r.sinLinea.map(g=>`<div class="row between small"><span>${showDate(g.date)} · ${h(g.desc)} · ${h(cardOf(g.card).short)}</span><span class="num">${money(g.amt,g.cur)}</span></div>`).join("")}</section>`:""}
   </div>`;
 }
+function viewBudget(){
+  const R=presResumen(),ro=cerrado()||!esAdmin(),row=S.presRow;
+  if(!R)return `<section class="panel"><h2>Presupuesto del pago de ${h(mesLabel(S.mes))}</h2>
+    <p class="muted">Este pago lo financian las quincenas del 15 y del 30 de ${h(mesLabel(sumarMes(S.mes,-1)).split(" ")[0])} y cubre la tarjeta que se paga el 05 de ${h(mesLabel(S.mes).split(" ")[0])}.</p>
+    ${esAdmin()?(cerrado()?'<p class="muted">El mes está cerrado.</p>':`<p class="small muted">Se copia el salario, los límites y los gastos fijos del pago anterior que tenga presupuesto; después los ajustás.</p><div><button class="primary" data-act="presPrep">Armar el presupuesto</button></div>`):'<p class="muted">El administrador todavía no armó el presupuesto de este pago.</p>'}</section>`;
+  const P=R.P,inp=(campo,val,label)=>`<label class="campo" for="pr-${campo}">${label}<input id="pr-${campo}" class="num" type="text" inputmode="decimal" data-pres="${campo}" value="${group(+val||0)}" ${ro?"disabled":""}></label>`;
+  const linea=(nombre,g,l,fijo)=>{const n=nivel(g,l);if(fijo)n.cls=g>l?"bad":"good";return `<div class="stack" style="gap:4px"><div class="row between small"><strong>${h(nombre)}</strong><span><span class="num">${money(g)}</span>${l?` de <span class="num">${money(l)}</span>`:""} ${n.pct!=null?`<span class="pill ${n.cls}">${Math.round(n.pct*100)} %</span>`:""}</span></div>${barra(g,l,n.cls)}<span class="small muted">${estadoTxt(g,l)}</span></div>`;};
+  const q15=P.fijos.filter(f=>+f.aparta===15).reduce((a,f)=>a+ +f.monto,0),q30=P.fijos.filter(f=>+f.aparta===30).reduce((a,f)=>a+ +f.monto,0);
+  const fijosHtml=P.fijos.map(f=>{const dis=ro?"disabled":"";return `<div class="fijo">
+      <input type="text" class="fn" aria-label="Nombre" data-fijo="${f.id}:nombre" value="${h(f.nombre)}" ${dis}>
+      <label class="small muted fm">Monto<input type="text" class="num" inputmode="decimal" aria-label="Monto de ${h(f.nombre)}" data-fijo="${f.id}:monto" value="${group(+f.monto)}" ${dis}></label>
+      <label class="small muted fa">Se aparta del<select aria-label="Se aparta del" data-fijo="${f.id}:aparta" ${dis}><option value="15" ${+f.aparta===15?"selected":""}>15</option><option value="30" ${+f.aparta===30?"selected":""}>30</option></select></label>
+      <div class="row between small fe"><span>Pagado <span class="num">${money(+f.pagado)}</span></span>${+f.pagado>+f.monto?`<span class="pill bad">Te pasaste ${money(f.pagado-f.monto)}</span>`:+f.pagado>=+f.monto&&+f.monto?'<span class="pill good">Pagado</span>':+f.pagado?`<span class="pill warn">Faltan ${money(f.monto-f.pagado)}</span>`:'<span class="pill plain">Sin pagar</span>'}
+      ${ro?"":`<button class="link small danger" data-act="fijoDel" data-v="${f.id}" aria-label="Quitar ${h(f.nombre)}">Quitar</button>`}</div></div>`;}).join("");
+  return `<div class="stack">
+    <section class="panel"><div class="row between"><h2>Presupuesto del pago de ${h(mesLabel(S.mes))}</h2>${cerrado()?'<span class="pill plain">Mes cerrado</span>':""}</div>
+      <p class="small muted">Lo financian las quincenas del 15 y 30 de ${h(mesLabel(sumarMes(S.mes,-1)).split(" ")[0])} y cubre la tarjeta que se paga el 05. Los gastos en efectivo, SINPE o débito del 15 de un mes al 14 del siguiente cuentan aquí.</p>
+      ${linea("Tarjetas (las tres juntas)",+P.tarjetas,+P.limite_tarjetas)}
+      ${linea("Efectivo, SINPE y débito (gasto variable)",+P.variable,+P.limite_variable)}
+      ${P.fijos.length?linea("Gastos fijos",R.fijosPag,R.fijosMonto,true):""}</section>
+    ${esAdmin()?`<section class="panel"><h3>Salario y límites</h3>
+      <div class="expform">${inp("salario_15",row&&row.salario_15,"Salario del 15")}${inp("salario_30",row&&row.salario_30,"Salario del 30")}
+      ${inp("limite_tarjetas",P.limite_tarjetas,"Límite de tarjetas")}${inp("limite_variable",P.limite_variable,"Límite de efectivo, SINPE y débito")}</div></section>`:""}
+    <section class="panel"><div class="row between"><h3>Gastos fijos · ${P.fijos.length}</h3>${ro?"":'<button class="small" data-act="fijoAdd">Agregar gasto fijo</button>'}</div>
+      <p class="small muted">Un gasto pagado con cualquier medio se marca como fijo al anotarlo en Gastos; entonces cuenta aquí y no contra los límites. "Se aparta del" dice de qué quincena se guarda la plata.</p>
+      ${P.fijos.length?`<div class="stack" style="gap:10px">${fijosHtml}</div><div class="row between"><strong>Total</strong><span><span class="num"><strong>${money(R.fijosMonto)}</strong></span> <span class="small muted">· pagado ${money(R.fijosPag)}</span></span></div>`:'<p class="muted small">Todavía no hay gastos fijos.</p>'}</section>
+    ${R.ing!=null?`<section class="panel"><h3>El plan</h3><div class="plan">
+      <div><span>Quincena del 15<span class="small muted">${money(+row.salario_15)} menos fijos que se apartan del 15 (${money(q15)})</span></span><strong class="num">${money(row.salario_15-q15)}</strong></div>
+      <div><span>Quincena del 30<span class="small muted">${money(+row.salario_30)} menos fijos que se apartan del 30 (${money(q30)})</span></span><strong class="num">${money(row.salario_30-q30)}</strong></div>
+      <div><span>Tarjetas<span class="small muted">Se pagan el 05</span></span><span class="num">${money(-P.limite_tarjetas)}</span></div>
+      <div><span>Efectivo, SINPE y débito</span><span class="num">${money(-P.limite_variable)}</span></div>
+      <div class="pt"><span>${R.plan>=0?"Sobra del plan":"Al plan le falta"}</span><strong class="num">${money(Math.abs(R.plan))}</strong></div></div>
+      ${R.plan<0?'<span class="pill bad">El plan gasta más de lo que entra</span>':""}
+      <p class="small muted">Hasta hoy: entró ${money(R.ing)} y se gastó ${money(R.fijosPag+ +P.tarjetas+ +P.variable)}; ${R.real>=0?`quedan ${money(R.real)}`:`te pasaste ${money(-R.real)}`}.</p></section>`:""}
+  </div>`;
+}
+function expMes(){const f=ui.exp||{},fecha=f.date||todayIso();return (f.medio||"tarjeta")==="tarjeta"?mesDePago(fecha,f.card||"visa"):mesDeSalario(fecha);}
+function fijoOptions(){
+  const f=ui.exp||{},mes=expMes(),fs=(S.fijos||[]).filter(x=>x.mes===mes);
+  return `<option value="">${(f.medio||"tarjeta")==="tarjeta"?"No, cuenta como gasto de tarjeta":"No, es gasto variable"}</option>`+fs.map(x=>`<option value="${x.id}" ${String(f.fijo||"")===String(x.id)?"selected":""}>${h(x.nombre)} · ${money(+x.monto)}</option>`).join("")
+    +(fs.length?"":`<option value="" disabled>No hay gastos fijos en el pago de ${h(mesLabel(mes))}</option>`);
+}
 function expHint(){
   const f=ui.exp||{},fecha=f.date||todayIso(),card=f.card||"visa",t=S.tarjetas.find(x=>x.id===card);
+  if((f.medio||"tarjeta")!=="tarjeta"){const m=mesDeSalario(fecha);return `Entra en el pago de ${mesLabel(m)} (quincenas del 15 y 30 de ${mesLabel(sumarMes(m,-1)).split(" ")[0]})`;}
   if(!t)return "";
   const mes=mesDePago(fecha,card),corte=+fecha.slice(8)>t.dia_corte?sumarMes(firstOfMonth(fecha),1):firstOfMonth(fecha);
   return `Entra en el pago de ${mesLabel(mes)} · corte ${String(t.dia_corte).padStart(2,"0")}/${corte.slice(5,7)}/${corte.slice(0,4)}`;
@@ -1026,24 +1112,26 @@ function viewExpenses(){
   const lists=Object.keys(grupos).sort().reverse().map(m=>{
     const items=grupos[m].sort((a,b)=>a.date<b.date?1:-1),tot=items.reduce((s,g)=>s+colones(g),0);
     return `<section class="panel"><div class="row between"><h3>Pago de ${h(mesLabel(m))}</h3><span class="num">${money(tot)}</span></div>
-      <div class="tscroll"><table><thead><tr><th>Fecha</th><th>Tarjeta</th><th>Comercio</th><th class="r">Monto</th><th>A quién</th><th>En el estado</th><th></th></tr></thead><tbody>
+      <div class="tscroll"><table><thead><tr><th>Fecha</th><th>Medio</th><th>Comercio</th><th class="r">Monto</th><th>A quién</th><th>En el estado</th><th></th></tr></thead><tbody>
       ${items.map(g=>{const s=estadoGasto(g),mio=g.regBy===S.sesion.user.id||esAdmin();return `<tr>
-        <td class="num small" style="white-space:nowrap">${showDate(g.date)}</td><td class="small">${h(cardOf(g.card).short)}</td><td class="small" style="min-width:9rem">${h(g.desc)}</td>
-        <td class="r num small" style="white-space:nowrap">${money(g.amt,g.cur)}</td><td class="small">${asignada(g)?h(allocText(g)):'<span class="muted">Sin asignar</span>'}</td>
+        <td class="num small" style="white-space:nowrap">${showDate(g.date)}</td><td class="small">${g.medio==="tarjeta"?h(cardOf(g.card).short):h(MEDIOS[g.medio])}</td><td class="small" style="min-width:9rem">${h(g.desc)}</td>
+        <td class="r num small" style="white-space:nowrap">${money(g.amt,g.cur)}</td><td class="small">${g.medio!=="tarjeta"?'<span class="muted">—</span>':asignada(g)?h(allocText(g)):'<span class="muted">Sin asignar</span>'}</td>
         <td style="min-width:11rem"><span class="pill ${s.cls}">${h(s.label)}</span>${s.hint?`<div class="small muted">${h(s.hint)}</div>`:""}</td>
         <td><span class="row" style="gap:4px;flex-wrap:nowrap">${s.cand&&mio&&!cerrado()?`<button class="small" data-act="expConfirm" data-v="${g.id}:${s.cand.id}">Es esta</button><button class="small" data-act="expReject" data-v="${g.id}:${s.cand.id}">No es</button>`:""}${g.conc&&mio&&!cerrado()?`<button class="link small" data-act="expUnlink" data-v="${g.id}">No es esta</button>`:""}${!g.conc&&mio&&!cerrado()?`<button class="link danger small" data-act="expDel" data-v="${g.id}" aria-label="Borrar ${h(g.desc)}">Borrar</button>`:""}</span></td></tr>`;}).join("")}
       </tbody></table></div></section>`;
   }).join("");
   return `<div class="stack">
     ${S.periodos.some(p=>p.confirmado)&&gastos.length?`<div class="sugbar"><span class="small">¿Ya llegó el estado? Compará lo que anotaste con lo que trae el banco.</span><button class="small primary" data-act="cotejar" data-v="">Cotejar con los estados</button></div>`:""}
-    <section class="panel"><div><h2>Registrar un gasto</h2><p class="muted small">La fecha y el corte de la tarjeta dicen en qué pago entra. Cuando el estado se confirme, se concilia solo.</p></div>
+    <section class="panel"><div><h2>Registrar un gasto</h2><p class="muted small">Con tarjeta, la fecha y el corte dicen en qué pago entra y, cuando llegue el estado, se une solo con su línea. En efectivo, SINPE o débito cuenta contra el presupuesto de la quincena.</p></div>
       <form class="expform" data-form="exp">
         <label for="expDate">Fecha<input id="expDate" type="date" value="${h(f.date)}" required></label>
-        <label for="expCard">Tarjeta<select id="expCard">${CARDS.map(c=>`<option value="${c.id}" ${c.id===f.card?"selected":""}>${h(c.name)}</option>`).join("")}</select></label>
+        <fieldset class="wide"><legend class="small muted">Cómo se pagó</legend><div class="seg" style="justify-self:start;flex-wrap:nowrap" role="group" aria-label="Medio de pago">${Object.entries(MEDIOS).map(([k,l])=>`<button type="button" data-act="expMedio" data-v="${k}" class="${(f.medio||"tarjeta")===k?"on":""}" aria-pressed="${(f.medio||"tarjeta")===k}">${l}</button>`).join("")}</div></fieldset>
+        ${(f.medio||"tarjeta")==="tarjeta"?`<label for="expCard">Tarjeta<select id="expCard">${CARDS.map(c=>`<option value="${c.id}" ${c.id===f.card?"selected":""}>${h(c.name)}</option>`).join("")}</select></label>`:""}
         <label for="expDesc" class="wide">Comercio<input id="expDesc" type="text" autocomplete="off" required placeholder="Farmacia" value="${h(f.desc||"")}"></label>
         <label for="expAmt">Monto<input id="expAmt" class="num" type="text" inputmode="decimal" autocomplete="off" required placeholder="25.000" value="${h(f.amt||"")}"></label>
         <label for="expCur">Moneda<select id="expCur"><option value="CRC" ${f.cur==="CRC"?"selected":""}>₡</option><option value="USD" ${f.cur==="USD"?"selected":""}>US$</option></select></label>
-        ${xsHtml()}
+        <label for="expFijo" class="wide">¿Es uno de los gastos fijos?<select id="expFijo">${fijoOptions()}</select></label>
+        ${(f.medio||"tarjeta")==="tarjeta"?xsHtml():""}
         <div class="row between wide"><strong class="small" id="expHint">${h(expHint())}</strong><button class="primary">Registrar gasto</button></div>
       </form><p class="small note-err" id="expErr" hidden></p></section>
     ${lists||`<section class="panel"><h3>Todavía no hay gastos registrados desde este pago</h3><p class="muted small">Registrá el primero arriba.</p></section>`}
@@ -1090,24 +1178,41 @@ function xsRefresh(){
 }
 function xsGuardarCampos(){
   ui.exp=ui.exp||{};
-  for(const [k,id] of [["desc","expDesc"],["amt","expAmt"],["date","expDate"],["card","expCard"],["cur","expCur"]]){const el=document.getElementById(id);if(el)ui.exp[k]=el.value;}
+  for(const [k,id] of [["desc","expDesc"],["amt","expAmt"],["date","expDate"],["card","expCard"],["cur","expCur"],["fijo","expFijo"]]){const el=document.getElementById(id);if(el)ui.exp[k]=el.value;}
 }
 async function addExpense(form){
   const err=document.getElementById("expErr"),amt=parseMoney(document.getElementById("expAmt").value),desc=document.getElementById("expDesc").value.trim(),fecha=document.getElementById("expDate").value;
   if(!amt||amt<=0||!desc||!fecha){err.hidden=false;err.textContent="Escribí fecha, comercio y un monto mayor que cero.";return;}
-  const card=document.getElementById("expCard").value,cur=document.getElementById("expCur").value;
-  const rp=xsEval();
+  const medio=(ui.exp&&ui.exp.medio)||"tarjeta",conTarjeta=medio==="tarjeta";
+  const card=conTarjeta?document.getElementById("expCard").value:null,cur=document.getElementById("expCur").value,fijo=+document.getElementById("expFijo").value||null;
+  const rp=conTarjeta?xsEval():{ok:true,none:true,parts:{}};
   if(!rp.ok){err.hidden=false;err.textContent=`El reparto no cuadra: ${rp.msg}.`;return;}
-  const ids=Object.keys(rp.parts),modo=ui.xs.mode==="equal"?(ids.length===1?"full":"equal"):ui.xs.mode;
-  ui.exp={date:fecha,card,cur};lsSet("finanzas-tarjeta",card);ui.xs=null;
+  const ids=Object.keys(rp.parts),modo=conTarjeta&&ui.xs?(ui.xs.mode==="equal"?(ids.length===1?"full":"equal"):ui.xs.mode):"full";
+  const mes=conTarjeta?mesDePago(fecha,card):mesDeSalario(fecha),antes=nivelesPres();
+  ui.exp={date:fecha,card:card||(ui.exp&&ui.exp.card)||"visa",cur,medio};if(card)lsSet("finanzas-tarjeta",card);ui.xs=null;
+  let listo=false;
   await accion(async()=>{
-    const ins=await q(sb.from("transacciones").insert({tarjeta:card,fecha,comercio:desc,monto:amt,moneda:cur,origen:"manual",clave_comercio:merchantKey(desc)}).select().single());
-    if(!rp.none&&ids.length)await q(sb.rpc("guardar_reparto",{p_tx:ins.id,p_modo:modo,p_pesos:modo==="full"?{[ids[0]]:1}:rp.parts}));
-    if(ins.mes===S.mes){S.tx.push(mapTx(ins));await conciliarExactas();}
-  },`${desc}: entra en el pago de ${mesLabel(mesDePago(fecha,card))}`);
+    const ins=await q(sb.from("transacciones").insert({medio,tarjeta:card,fecha,comercio:desc,monto:amt,moneda:cur,origen:"manual",clave_comercio:merchantKey(desc),fijo_id:fijo}).select().single());
+    if(conTarjeta&&!rp.none&&ids.length)await q(sb.rpc("guardar_reparto",{p_tx:ins.id,p_modo:modo,p_pesos:modo==="full"?{[ids[0]]:1}:rp.parts}));
+    if(conTarjeta&&ins.mes===S.mes){S.tx.push(mapTx(ins));await conciliarExactas();}
+    listo=true;
+  });
+  if(!listo)return;
+  const aviso=avisoPres(antes,nivelesPres());
+  toast(`${desc}: entra en el pago de ${mesLabel(mes)}.${aviso?" "+aviso:""}`);
   document.getElementById("expDesc")?.focus();
 }
-
+/* Avisos en vivo: al anotar un gasto, si un presupuesto cruza el 80 % o el 100 %. */
+function nivelesPres(){const R=presResumen(),o={};if(R)for(const x of R.items)if(x.l)o[x.k]={p:x.g/x.l,x};return o;}
+function avisoPres(antes,despues){
+  const msgs=[];
+  for(const k in despues){const a=(antes[k]||{p:0}).p,{p,x}=despues[k];
+    if(x.fijo){if(p>1&&p>a)msgs.push(`El gasto fijo ${x.nombre} ya va en ${money(x.g)}, más de lo presupuestado (${money(x.l)}).`);continue;}
+    if(p>=1&&a<1)msgs.push(`Te pasaste del presupuesto de ${x.nombre}: ${money(x.g)} de ${money(x.l)}.`);
+    else if(p>=.8&&a<.8)msgs.push(`Ya llevás el ${Math.round(p*100)} % de ${x.nombre}: quedan ${money(x.l-x.g)}.`);
+    else if(p>=1&&p>a)msgs.push(`Seguís por encima del presupuesto de ${x.nombre}: ${money(x.g)} de ${money(x.l)}.`);}
+  return msgs.join(" ");
+}
 /* ---------- 4. Resultado ---------- */
 function summaryHtml(){
   const T=totales(),cards=CARDS.filter(c=>S.tx.some(t=>cuenta(t)&&t.card===c.id));
@@ -1117,7 +1222,7 @@ function summaryHtml(){
   const cuadres=S.periodos.map(p=>{const r=cuadre(p);return {p,r};});
   const sumCard=(c,b)=>S.tx.filter(t=>cuenta(t)&&t.card===c&&(!b||(b==="antes")===(t.kind==="saldo"))).reduce((s,t)=>s+colones(t),0);
   const contado=p=>Math.round((+p.contado_crc||0)+(+p.contado_usd||0)*tc());
-  const futuros=S.tx.filter(t=>t.origen==="manual"&&t.mes>S.mes).reduce((s,t)=>s+colones(t),0);
+  const futuros=S.tx.filter(t=>t.origen==="manual"&&t.medio==="tarjeta"&&t.mes>S.mes).reduce((s,t)=>s+colones(t),0);
   return `<div class="row">
       ${T.none?`<span class="pill bad">Falta asignar ${money(T.none)} en ${pend} líneas</span>`:'<span class="pill good">Todo asignado</span>'}
       ${cuadres.map(({p,r})=>r.ok?`<span class="pill good">${h(cardOf(p.tarjeta).short)} cuadra</span>`:`<span class="pill bad">${h(cardOf(p.tarjeta).short)}: ${r.known?`diferencia ${money(r.diff.CRC||0)}${r.diff.USD?` y ${money(r.diff.USD,"USD")}`:""}`:"sin total del estado"}</span>`).join("")}
@@ -1270,6 +1375,11 @@ const acts={
   next:()=>{ui.cursor=Math.min(lista().length-1,ui.cursor+1);ui.split=null;render();},
   nextFree:()=>{const list=lista();for(let k=1;k<=list.length;k++){const j=(ui.cursor+k)%list.length;if(!asignada(list[j])&&!ui.lock[list[j].id]){ui.cursor=j;break;}}ui.split=null;render();},
   jump:v=>{ui.cursor=+v;ui.split=null;render();},
+  expMedio:v=>{xsGuardarCampos();ui.exp.medio=v;ui.exp.fijo="";render();},
+  presPrep:()=>accion(()=>q(sb.rpc("preparar_presupuesto",{p_mes:S.mes})),"Presupuesto listo: revisá el salario, los límites y los gastos fijos."),
+  fijoAdd:()=>{const n=(S.pres&&S.pres.fijos||[]).length;let nombre="Gasto fijo nuevo",i=1;while((S.pres.fijos||[]).some(f=>f.nombre===nombre))nombre=`Gasto fijo nuevo ${++i}`;
+    accion(()=>q(sb.from("fijos").insert({mes:S.mes,nombre,monto:0,aparta:15,orden:n})),"Agregado: escribí su nombre y monto.");},
+  fijoDel:v=>{const f=(S.pres.fijos||[]).find(x=>x.id===+v);accion(()=>q(sb.from("fijos").delete().eq("id",+v)),`${f?f.nombre:"Gasto fijo"} quitado. Los gastos marcados con él pasan a contar como variables.`);},
   xsMode:v=>{xsGuardarCampos();const x=xsState();x.mode=v;render();},
   soltar:v=>{const t=S.tx.find(x=>x.id===+v);if(!t)return;accion(()=>q(sb.rpc("borrar_reparto",{p_tx:t.id})),`${t.desc}: quedó sin asignar.`);},
   splitOpen:()=>{const t=lista()[ui.cursor];if(!esAdmin()||!t||ui.lock[t.id]||cerrado())return;if(ui.split)ui.split=null;else openSplit(t);render();},
@@ -1355,8 +1465,14 @@ document.addEventListener("change",async e=>{
   const el=e.target;
   if(el.id==="mesSel"){S.mes=el.value;lsSet(LS_MES,S.mes);ui.cursor=0;ui.split=null;ui.copiandoDesc=false;await recargar();render();return;}
   if(el.id==="tcInput"){const n=parseMoney(el.value);if(n>0)accion(()=>q(sb.from("meses").upsert({mes:S.mes,tipo_cambio:n})),"Tipo de cambio actualizado; los repartos en dólares se recalcularon.");else render();return;}
-  if(el.id==="expDate"||el.id==="expCard"||el.id==="expCur"){xsRefresh();ui.exp=ui.exp||{};ui.exp[el.id==="expDate"?"date":el.id==="expCard"?"card":"cur"]=el.value;const hint=document.getElementById("expHint");if(hint)hint.textContent=expHint();return;}
+  if(el.id==="expDate"||el.id==="expCard"||el.id==="expCur"){xsRefresh();ui.exp=ui.exp||{};ui.exp[el.id==="expDate"?"date":el.id==="expCard"?"card":"cur"]=el.value;const hint=document.getElementById("expHint");if(hint)hint.textContent=expHint();const fs=document.getElementById("expFijo");if(fs&&el.id!=="expCur")fs.innerHTML=fijoOptions();return;}
   if(el.dataset.splitc){ui.split.checked[el.dataset.splitc]=el.checked;refreshSplit(lista()[ui.cursor]);return;}
+  if(el.dataset.pres){const n=parseMoney(el.value);if(n==null||n<0){toast("Ese monto no se entiende.");render();return;}accion(()=>q(sb.from("presupuestos").update({[el.dataset.pres]:Math.round(n)}).eq("mes",S.mes)),"Presupuesto guardado.");return;}
+  if(el.dataset.fijo){const [id,campo]=el.dataset.fijo.split(":");let v=el.value;
+    if(campo==="monto"){v=parseMoney(v);if(v==null||v<0){toast("Ese monto no se entiende.");render();return;}v=Math.round(v);}
+    if(campo==="aparta")v=+v;if(campo==="nombre"&&!v.trim()){render();return;}
+    accion(()=>q(sb.from("fijos").update({[campo]:v}).eq("id",+id)),"Gasto fijo guardado.");return;}
+  if(el.id==="expFijo"){ui.exp=ui.exp||{};ui.exp.fijo=el.value;return;}
   if(el.dataset.tx){
     const f=el.dataset.tx,id=+el.dataset.id;let v=el.value;
     if(f==="monto"){v=parseMoney(v);if(v==null){toast("Ese monto no se entiende.");return;}}
