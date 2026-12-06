@@ -2,6 +2,11 @@
 
 Cada cambio publicado en la app suma una versión. El número se ve arriba en la app, a la par de *Salir*; al tocarlo se abre esta lista.
 
+## 2.2 · 06/12/2026
+
+- Jacky asigna y reparte gastos entre cualquiera de las personas, por partes iguales, porcentaje o montos, como el administrador.
+- Lo que asignó ella lo ve completo y lo puede cambiar; lo que asignó el administrador sigue fijo para ella.
+
 ## 2.1 · 06/12/2026
 
 - La alerta es por el presupuesto del mes completo, pagues con tarjeta, efectivo, SINPE o débito: avisa al 80 % y al pasarte.
