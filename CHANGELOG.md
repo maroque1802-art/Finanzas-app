@@ -2,6 +2,11 @@
 
 Cada cambio publicado en la app suma una versión. El número se ve arriba en la app, a la par de *Salir*; al tocarlo se abre esta lista.
 
+## 2.9 · 06/12/2026
+
+- Cualquier gasto, también los de tarjeta y las líneas del estado de cuenta, se puede marcar después como parte de un gasto fijo (por ejemplo, el súper contra "Supermercado"): en la lista de Gastos y en la boleta de Asignar. Así no cuenta dos veces.
+- Se borró el presupuesto de noviembre, que se había creado por error.
+
 ## 2.8 · 06/12/2026
 
 - Gastos fijos: arriba siempre hay un espacio en blanco para agregar uno nuevo (nombre, monto y quincena); los que ya existen bajan, con el más reciente primero.
