@@ -61,6 +61,13 @@ input,select,textarea{background:var(--surface);border:1px solid var(--line);bor
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 .top label{display:inline-flex;align-items:center;gap:6px;font-size:.875rem;color:var(--muted)}
 .top input{width:7.5rem;color:var(--ink)}#tcInput{width:5rem}
+.consejos{border-left:4px solid var(--accent)}
+.obar{position:relative;height:14px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.obar i{display:block;height:100%;background:var(--good);border-radius:inherit}.obar i.m{background:var(--warn)}
+.obar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.7}
+.obar.tri{display:flex}.obar.tri i{border-radius:0}
+.t-necesidad{background:var(--p3)!important}.t-deseo{background:var(--p4)!important}.t-ahorro{background:var(--good)!important}
+.dot.t-necesidad,.dot.t-deseo,.dot.t-ahorro{display:inline-block;width:10px;height:10px;border-radius:50%}
 .shell{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:start}
 .main{display:grid;gap:18px;min-width:0}
 .menu{position:sticky;top:18px;display:grid;gap:10px;align-content:start}
@@ -173,7 +180,7 @@ kbd.k{font:500 .75rem var(--mono);border:1px solid var(--line);border-radius:4px
 .plan{display:grid}.plan>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
 .plan>div>span:first-child{display:grid;gap:2px}.plan .pt{border-bottom:0;border-top:2px solid var(--line);font-weight:700}
 .fijo{display:grid;grid-template-columns:1fr auto;gap:8px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.fijo .fn{grid-column:1/-1;font-weight:700}.fijo.nuevo{border-style:dashed;background:var(--bg)}.fijo label{display:grid;gap:3px}.fijo .fm input{width:100%;text-align:right}.fijo .fe{grid-column:1/-1}
+.fijo .fn{grid-column:1/-1;font-weight:700}.fijo .ft{grid-column:1/-1;display:grid;gap:3px}.fijo.nuevo{border-style:dashed;background:var(--bg)}.fijo label{display:grid;gap:3px}.fijo .fm input{width:100%;text-align:right}.fijo .fe{grid-column:1/-1}
 .hero .tot .sub{font-family:var(--body)}.hero .tot strong{font-size:1.125rem}
 .hero .tot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);margin-top:8px;padding-top:8px;font-size:.9375rem}
 .keys{color:var(--muted);font-size:.8125rem;display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -650,7 +657,7 @@ function mensajeRegistro(error){
 
 /* ---------- Render general ---------- */
 /* Bitácora de versiones: cada cambio publicado suma una versión arriba de la lista (ver CHANGELOG.md). */
-const VERSIONES=[{"v": "3.0", "fecha": "2026-12-06", "cambios": ["Menú lateral con los módulos: Ingresos, Presupuestos, Gastos, Balance e Inversiones (y Configuración para el administrador). En el teléfono se abre con el botón de arriba a la izquierda.", "Ingresos: el salario de cada quincena y su ajuste se escriben aquí, con el historial de meses anteriores.", "Gastos agrupa las pestañas de siempre: Cargar, Revisar, Asignar, Registrar (antes Gastos) y Resultado.", "Balance e Inversiones quedan en el menú como próximos módulos."]}, {"v": "2.9", "fecha": "2026-12-06", "cambios": ["Cualquier gasto, también los de tarjeta y las líneas del estado de cuenta, se puede marcar después como parte de un gasto fijo (por ejemplo, el súper contra \"Supermercado\"): en la lista de Gastos y en la boleta de Asignar. Así no cuenta dos veces.", "Se borró el presupuesto de noviembre, que se había creado por error."]}, {"v": "2.8", "fecha": "2026-12-06", "cambios": ["Gastos fijos: arriba siempre hay un espacio en blanco para agregar uno nuevo (nombre, monto y quincena); los que ya existen bajan, con el más reciente primero."]}, {"v": "2.7", "fecha": "2026-12-06", "cambios": ["Gastos fijos: además de apartarse del 15 o del 30, se pueden apartar mitad y mitad de cada quincena. El plan lo reparte así."]}, {"v": "2.6", "fecha": "2026-12-06", "cambios": ["Jacky ve los gastos fijos solo por nombre y si están pagados o pendientes, sin montos."]}, {"v": "2.5", "fecha": "2026-12-06", "cambios": ["Ya no hay límites escritos por tarjeta o por medio de pago: lo que se puede gastar es el disponible, el salario menos los gastos fijos.", "Todo gasto que no sea fijo, con tarjeta, efectivo, SINPE o débito, sale del disponible; la alerta avisa al 80 % y al pasarte. Si un gasto fijo se pasa de lo presupuestado, el disponible baja.", "Cada quincena tiene un ajuste para un ingreso extra (+) o lo que llegó de menos (−); suma o resta al disponible."]}, {"v": "2.4", "fecha": "2026-12-06", "cambios": ["Arriba dice \"Presupuesto de\" con el mes del presupuesto (diciembre), en vez del mes en que se paga la tarjeta (enero). Toda la app usa ese mismo nombre."]}, {"v": "2.3", "fecha": "2026-12-06", "cambios": ["Lo pagado en efectivo, SINPE o débito cuenta en el presupuesto del mes calendario en que se pagó, sin importar los cortes ni el pago de las tarjetas.", "El presupuesto se llama por su mes: el de diciembre lo financian las quincenas de diciembre y cubre la tarjeta que se paga el 05 de enero (en \"Pago de\", enero)."]}, {"v": "2.2", "fecha": "2026-12-06", "cambios": ["Jacky asigna y reparte gastos entre cualquiera de las personas, por partes iguales, porcentaje o montos, como el administrador.", "Lo que asignó ella lo ve completo y lo puede cambiar; lo que asignó el administrador sigue fijo para ella."]}, {"v": "2.1", "fecha": "2026-12-06", "cambios": ["La alerta es por el presupuesto del mes completo, pagues con tarjeta, efectivo, SINPE o débito: avisa al 80 % y al pasarte.", "Arriba de todo: cuánto te queda del presupuesto del mes, con una sola barra; debajo, cómo va cada parte."]}, {"v": "2.0", "fecha": "2026-12-06", "cambios": ["Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.", "Arriba de todo: cuánto te queda para gastar en el pago, con barras de tarjetas, gasto variable y gastos fijos. Se ponen en alerta al 80 % y al 100 %.", "Gastos: se anota cómo se pagó (tarjeta, efectivo, SINPE o débito) y si es uno de los gastos fijos. Al anotarlo, la app avisa si te acercás o te pasás del presupuesto.", "Los gastos en efectivo, SINPE o débito no entran en el reparto de tarjetas y solo los ven quien los anotó y el administrador.", "Pestaña Presupuesto: el plan por quincena, cuánto sobra o falta, y cómo va el gasto real."]}, {"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
+const VERSIONES=[{"v": "3.1", "fecha": "2026-12-06", "cambios": ["Presupuestos → Objetivo 50/30/20: compara el mes contra la meta de 50 % necesidades, 30 % ocio y otros y 20 % ahorro e inversión, con cuánto falta o sobra y un límite sugerido para el ocio.", "Cada gasto fijo tiene un tipo (Necesidad, Ocio y otros, Ahorro e inversión). Los de inversión, pensión o ahorro quedaron como Ahorro.", "Objetivo: mes a mes, qué tan cerca o lejos quedó cada mes del 50/30/20.", "Cuando están lejos, una sección de consejos: qué fijos pesan más y cómo bajarlos, cuánto subir el ahorro por mes, el ritmo del gasto y los comercios donde más se gastó en los últimos meses."]}, {"v": "3.0", "fecha": "2026-12-06", "cambios": ["Menú lateral con los módulos: Ingresos, Presupuestos, Gastos, Balance e Inversiones (y Configuración para el administrador). En el teléfono se abre con el botón de arriba a la izquierda.", "Ingresos: el salario de cada quincena y su ajuste se escriben aquí, con el historial de meses anteriores.", "Gastos agrupa las pestañas de siempre: Cargar, Revisar, Asignar, Registrar (antes Gastos) y Resultado.", "Balance e Inversiones quedan en el menú como próximos módulos."]}, {"v": "2.9", "fecha": "2026-12-06", "cambios": ["Cualquier gasto, también los de tarjeta y las líneas del estado de cuenta, se puede marcar después como parte de un gasto fijo (por ejemplo, el súper contra \"Supermercado\"): en la lista de Gastos y en la boleta de Asignar. Así no cuenta dos veces.", "Se borró el presupuesto de noviembre, que se había creado por error."]}, {"v": "2.8", "fecha": "2026-12-06", "cambios": ["Gastos fijos: arriba siempre hay un espacio en blanco para agregar uno nuevo (nombre, monto y quincena); los que ya existen bajan, con el más reciente primero."]}, {"v": "2.7", "fecha": "2026-12-06", "cambios": ["Gastos fijos: además de apartarse del 15 o del 30, se pueden apartar mitad y mitad de cada quincena. El plan lo reparte así."]}, {"v": "2.6", "fecha": "2026-12-06", "cambios": ["Jacky ve los gastos fijos solo por nombre y si están pagados o pendientes, sin montos."]}, {"v": "2.5", "fecha": "2026-12-06", "cambios": ["Ya no hay límites escritos por tarjeta o por medio de pago: lo que se puede gastar es el disponible, el salario menos los gastos fijos.", "Todo gasto que no sea fijo, con tarjeta, efectivo, SINPE o débito, sale del disponible; la alerta avisa al 80 % y al pasarte. Si un gasto fijo se pasa de lo presupuestado, el disponible baja.", "Cada quincena tiene un ajuste para un ingreso extra (+) o lo que llegó de menos (−); suma o resta al disponible."]}, {"v": "2.4", "fecha": "2026-12-06", "cambios": ["Arriba dice \"Presupuesto de\" con el mes del presupuesto (diciembre), en vez del mes en que se paga la tarjeta (enero). Toda la app usa ese mismo nombre."]}, {"v": "2.3", "fecha": "2026-12-06", "cambios": ["Lo pagado en efectivo, SINPE o débito cuenta en el presupuesto del mes calendario en que se pagó, sin importar los cortes ni el pago de las tarjetas.", "El presupuesto se llama por su mes: el de diciembre lo financian las quincenas de diciembre y cubre la tarjeta que se paga el 05 de enero (en \"Pago de\", enero)."]}, {"v": "2.2", "fecha": "2026-12-06", "cambios": ["Jacky asigna y reparte gastos entre cualquiera de las personas, por partes iguales, porcentaje o montos, como el administrador.", "Lo que asignó ella lo ve completo y lo puede cambiar; lo que asignó el administrador sigue fijo para ella."]}, {"v": "2.1", "fecha": "2026-12-06", "cambios": ["La alerta es por el presupuesto del mes completo, pagues con tarjeta, efectivo, SINPE o débito: avisa al 80 % y al pasarte.", "Arriba de todo: cuánto te queda del presupuesto del mes, con una sola barra; debajo, cómo va cada parte."]}, {"v": "2.0", "fecha": "2026-12-06", "cambios": ["Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.", "Arriba de todo: cuánto te queda para gastar en el pago, con barras de tarjetas, gasto variable y gastos fijos. Se ponen en alerta al 80 % y al 100 %.", "Gastos: se anota cómo se pagó (tarjeta, efectivo, SINPE o débito) y si es uno de los gastos fijos. Al anotarlo, la app avisa si te acercás o te pasás del presupuesto.", "Los gastos en efectivo, SINPE o débito no entran en el reparto de tarjetas y solo los ven quien los anotó y el administrador.", "Pestaña Presupuesto: el plan por quincena, cuánto sobra o falta, y cómo va el gasto real."]}, {"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
 function viewNovedades(){
   return `<section class="panel"><div class="row between"><h2>Novedades</h2><span class="pill plain">Versión ${VERSIONES[0].v}</span></div>
     <div class="stack" style="gap:14px">${VERSIONES.map((x,i)=>`<div class="stack" style="gap:4px;${i?"border-top:1px solid var(--line);padding-top:12px":""}"><div class="row" style="gap:8px"><strong class="num">${h(x.v)}</strong><span class="small muted">${showDate(x.fecha)}</span>${i===0?'<span class="pill good">La que tenés</span>':""}</div><ul style="margin:0;padding-left:1.2em" class="small">${x.cambios.map(c=>`<li>${h(c)}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
@@ -658,7 +665,7 @@ function viewNovedades(){
 /* Menú lateral: un módulo por tema. Gastos agrupa las pestañas de siempre. */
 const MODULOS=[
   {id:"ingresos",nombre:"Ingresos",admin:true,vistas:[["ingresos","Ingresos"]],icono:'<path d="M12 3v14M6 11l6 6 6-6M4 21h16"/>'},
-  {id:"presupuesto",nombre:"Presupuestos",vistas:[["budget","Presupuesto"]],icono:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 5"/>'},
+  {id:"presupuesto",nombre:"Presupuestos",vistas:[["budget","Presupuesto"],["objetivo","Objetivo 50/30/20",1]],icono:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 5"/>'},
   {id:"gastos",nombre:"Gastos",vistas:[["load","Cargar",1],["review","Revisar",1],["assign","Asignar"],["exp","Registrar"],["result","Resultado"]],extra:["cotejar"],icono:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'},
   {id:"balance",nombre:"Balance",admin:true,vistas:[["balance","Balance"]],icono:'<path d="M12 4v16M5 8h14M5 8l-3 7h6zM19 8l-3 7h6z"/>'},
   {id:"inversiones",nombre:"Inversiones",admin:true,vistas:[["inversiones","Inversiones"]],icono:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'},
@@ -696,7 +703,7 @@ function render(){
     ${mod&&mod.id!=="config"?heroHtml():""}
     ${pestanas.length>1?`<nav class="steps" aria-label="Secciones">${pestanas.map(([k,l])=>`<button data-act="go" data-v="${k}" class="${ui.view===k?"on":""}" ${ui.view===k?'aria-current="page"':""}>${l}${k==="assign"&&q_.length?` <span class="small muted">(${q_.length-left}/${q_.length})</span>`:""}</button>`).join("")}</nav>`:""}
     ${cerrado()?`<div class="banner"><span>Este mes está cerrado: solo se puede ver.</span>${esAdmin()?'<button data-act="reabrir">Reabrir el mes</button>':""}</div>`:""}
-    <main id="view">${({load:viewLoad,review:viewReview,assign:viewAssign,exp:viewExpenses,result:viewResult,people:viewPeople,access:viewAccess,log:viewLog,novedades:viewNovedades,cotejar:viewCotejar,budget:viewBudget,ingresos:viewIngresos,balance:viewBalance,inversiones:viewInversiones}[ui.view]||viewBudget)()}</main></div></div>`;
+    <main id="view">${({load:viewLoad,review:viewReview,assign:viewAssign,exp:viewExpenses,result:viewResult,people:viewPeople,access:viewAccess,log:viewLog,novedades:viewNovedades,cotejar:viewCotejar,budget:viewBudget,objetivo:viewObjetivo,ingresos:viewIngresos,balance:viewBalance,inversiones:viewInversiones}[ui.view]||viewBudget)()}</main></div></div>`;
   setEstado();
   if(aid){const el=document.getElementById(aid);if(el)el.focus();}
   renderToast();
@@ -1115,6 +1122,7 @@ function viewBudget(){
       <input type="text" class="fn" aria-label="Nombre" data-fijo="${f.id}:nombre" value="${h(f.nombre)}" ${dis}>
       <label class="small muted fm">Monto<input type="text" class="num" inputmode="decimal" aria-label="Monto de ${h(f.nombre)}" data-fijo="${f.id}:monto" value="${group(+f.monto)}" ${dis}></label>
       <label class="small muted fa">Se aparta del<select aria-label="Se aparta del" data-fijo="${f.id}:aparta" ${dis}><option value="15" ${+f.aparta===15?"selected":""}>15</option><option value="30" ${+f.aparta===30?"selected":""}>30</option><option value="0" ${+f.aparta===0?"selected":""}>Mitad y mitad</option></select></label>
+      <label class="small muted ft">Tipo${tipoSel(`aria-label="Tipo de ${h(f.nombre)}" data-fijo="${f.id}:tipo"`,f.tipo,dis)}</label>
       <div class="row between small fe"><span>Pagado <span class="num">${money(+f.pagado)}</span></span>${+f.pagado>+f.monto?`<span class="pill bad">Te pasaste ${money(f.pagado-f.monto)}</span>`:+f.pagado>=+f.monto&&+f.monto?'<span class="pill good">Pagado</span>':+f.pagado?`<span class="pill warn">Faltan ${money(f.monto-f.pagado)}</span>`:'<span class="pill plain">Sin pagar</span>'}
       ${ro?"":`<button class="link small danger" data-act="fijoDel" data-v="${f.id}" aria-label="Quitar ${h(f.nombre)}">Quitar</button>`}</div></div>`;}).join("");
   return `<div class="stack">
@@ -1132,6 +1140,7 @@ function viewBudget(){
         <input id="nfNombre" class="fn" type="text" autocomplete="off" placeholder="Gasto fijo nuevo (ej. Luz)" aria-label="Nombre del gasto fijo nuevo" required>
         <label class="small muted fm" for="nfMonto">Monto<input id="nfMonto" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
         <label class="small muted fa" for="nfAparta">Se aparta del<select id="nfAparta"><option value="15">15</option><option value="30">30</option><option value="0">Mitad y mitad</option></select></label>
+        <label class="small muted ft" for="nfTipo">Tipo${tipoSel('id="nfTipo"',"necesidad")}</label>
         <div class="fe row between"><span class="small note-err" id="nfErr"></span><button class="small primary">Agregar</button></div></form>`}
       ${P.fijos.length&&!esAdmin()?`<div>${fijosHtml}</div>`:P.fijos.length?`<div class="stack" style="gap:10px">${fijosHtml}</div><div class="row between"><strong>Total</strong><span><span class="num"><strong>${money(R.fijosMonto)}</strong></span> <span class="small muted">· pagado ${money(R.fijosPag)}</span></span></div>`:'<p class="muted small">Todavía no hay gastos fijos.</p>'}</section>
     ${R.ing!=null?`<section class="panel"><h3>El plan</h3><div class="plan">
@@ -1162,6 +1171,120 @@ function viewIngresos(){
       <div class="plan"><div><span>Quincena del 15</span><span class="num">${money(i15)}</span></div><div><span>Quincena del 30</span><span class="num">${money(i30)}</span></div><div class="pt"><span>Total del mes</span><strong class="num">${money(i15+i30)}</strong></div></div></section>
     ${hist.length?`<section class="panel"><h3>Meses anteriores</h3><div class="tscroll"><table><thead><tr><th>Mes</th><th class="r">Quincena del 15</th><th class="r">Quincena del 30</th><th class="r">Total</th></tr></thead><tbody>
       ${hist.map(x=>{const a=(+x.salario_15||0)+(+x.ajuste_15||0),b=(+x.salario_30||0)+(+x.ajuste_30||0);return `<tr${x.mes===S.mes?' style="font-weight:700"':""}><td>${h(presMes(x.mes))}</td><td class="r num">${money(a)}</td><td class="r num">${money(b)}</td><td class="r num">${money(a+b)}</td></tr>`;}).join("")}</tbody></table></div></section>`:""}
+  </div>`;
+}
+const TIPOS_FIJO={necesidad:"Necesidad",deseo:"Ocio y otros",ahorro:"Ahorro e inversión"};
+const tipoSel=(attrs,val,dis)=>`<select ${attrs} ${dis||""}>${Object.entries(TIPOS_FIJO).map(([k,l])=>`<option value="${k}" ${(val||"necesidad")===k?"selected":""}>${l}</option>`).join("")}</select>`;
+/* ---------- Objetivo 50/30/20 ---------- */
+const OBJETIVO=[{k:"necesidad",nombre:"Necesidades",meta:.5,desc:"Gastos fijos de la casa: vivienda, servicios, comida, préstamos."},
+  {k:"deseo",nombre:"Ocio y otros",meta:.3,desc:"Lo que gastás del disponible (todo lo que no es fijo) y los fijos de gusto."},
+  {k:"ahorro",nombre:"Ahorro e inversión",meta:.2,desc:"Inversión, pensión voluntaria y ahorros."}];
+/* Historial para el objetivo: cómo cerró cada mes con presupuesto y en qué se fue el gasto variable de los últimos meses. */
+async function cargarObjetivo(){
+  try{
+    const ps=await q(sb.from("presupuestos").select("mes,salario_15,salario_30,ajuste_15,ajuste_30").order("mes",{ascending:false}).limit(12));
+    const est=await Promise.all(ps.map(p=>p.mes===S.mes&&S.pres?Promise.resolve(S.pres):q(sb.rpc("estado_presupuesto",{p_mes:p.mes})).catch(()=>null)));
+    S.objHist=ps.map((p,i)=>({mes:p.mes,ing:(+p.salario_15)+(+p.salario_30)+(+p.ajuste_15||0)+(+p.ajuste_30||0),P:est[i]})).filter(x=>x.P&&x.ing>0);
+    S.objTx=await q(sb.from("transacciones").select("comercio,clave_comercio,monto,moneda,mes,medio,fijo_id,origen,conciliada_con,estado,tarjeta,fecha")
+      .gte("mes",sumarMes(S.mes,-3)).lte("mes",S.mes).eq("estado","confirmada").is("fijo_id",null));
+  }catch(e){S.objHist=S.objHist||[];S.objTx=S.objTx||[];}
+}
+const tipoDe=f=>f.tipo||"necesidad";
+/* Reparto del ingreso de un mes: presupuestado (fijos por tipo; el ocio incluye todo el disponible) y hasta hoy (lo pagado y gastado). */
+function repartoObjetivo(P,ing){
+  const fm=k=>P.fijos.filter(f=>tipoDe(f)===k).reduce((a,f)=>a+ +f.monto,0),fp=k=>P.fijos.filter(f=>tipoDe(f)===k).reduce((a,f)=>a+ +f.pagado,0);
+  const variable=(+P.tarjetas)+(+P.variable),disp=Math.max(0,+P.disponible||0);
+  const plan={necesidad:fm("necesidad"),ahorro:fm("ahorro"),deseo:fm("deseo")+disp},hoy={necesidad:fp("necesidad"),ahorro:fp("ahorro"),deseo:fp("deseo")+variable};
+  /* Distancia: puntos porcentuales fuera de la meta (mitad de la suma de las diferencias). */
+  const dist=Math.round(OBJETIVO.reduce((a,o)=>a+Math.abs(plan[o.k]/ing-o.meta),0)/2*100);
+  return {fm,fp,variable,disp,plan,hoy,dist};
+}
+const cercania=d=>d<=5?{cls:"good",txt:"Cerca"}:d<=15?{cls:"warn",txt:"A medio camino"}:{cls:"bad",txt:"Lejos"};
+/* Consejero: sugerencias según el mes y el historial. */
+function consejosObjetivo(R,ro){
+  const ing=R.ing,P=R.P,out=[],pct=v=>`${Math.round(v/ing*100)} %`;
+  const metaNec=Math.round(ing*.5),metaOcio=Math.round(ing*.3),metaAh=Math.round(ing*.2);
+  const nec=P.fijos.filter(f=>tipoDe(f)==="necesidad").sort((a,b)=>b.monto-a.monto);
+  const sobraNec=ro.plan.necesidad-metaNec,faltaAh=metaAh-ro.plan.ahorro;
+  const pista=n=>{const x=n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+    if(/prestamo|credito|cuota|carro|hipoteca/.test(x))return "un abono extraordinario al principal o refinanciar a una tasa menor baja la cuota o el plazo";
+    if(/celular|internet|cable|telefono|netflix|spotify|plan/.test(x))return "revisar el plan: muchas veces hay uno más barato con lo que realmente se usa";
+    if(/seguro|liberty|poliza/.test(x))return "cotizar con otras aseguradoras o ajustar coberturas que ya no hacen falta";
+    if(/super|carne|verdura|comida|mercado|pali|walmart/.test(x))return "lista de compras y un monto por semana; comparar precios entre supermercados";
+    if(/luz|agua|recibo|electric/.test(x))return "pequeños cambios de consumo se notan en el recibo";
+    return "revisar si se puede bajar o pausar";};
+  if(sobraNec>0){
+    const grandes=nec.filter(f=>f.monto>=ing*.08).slice(0,3);
+    out.push({t:"Bajar las necesidades",p:`Se llevan el ${pct(ro.plan.necesidad)} del ingreso; para quedar en 50 % hay que liberar ${money(sobraNec)} al mes.`,
+      l:grandes.map(f=>`${f.nombre}: ${money(+f.monto)} (${pct(+f.monto)} del ingreso). Sugerencia: ${pista(f.nombre)}.`)});
+  }
+  const pasados=P.fijos.filter(f=>+f.pagado>+f.monto&&+f.monto>0);
+  if(pasados.length)out.push({t:"Fijos que se están pasando",p:"Lo que un fijo se pasa sale del disponible. O se ajusta el monto a lo real, o se controla más ese gasto.",
+    l:pasados.map(f=>`${f.nombre}: va en ${money(+f.pagado)} de ${money(+f.monto)} (${money(f.pagado-f.monto)} de más).`)});
+  if(faltaAh>0){
+    const paso=Math.max(5000,Math.round(faltaAh/6/5000)*5000);
+    out.push({t:"Subir el ahorro poco a poco",p:`Hoy el ahorro e inversión es ${pct(ro.plan.ahorro)} del ingreso; para el 20 % faltan ${money(faltaAh)} al mes.`,
+      l:[`Págate primero: el día que entra la quincena del 15, apartá el ahorro antes de gastar.`,
+         `Si llegar de una vez no es posible, subí ${money(paso)} por mes; en unos ${Math.ceil(faltaAh/paso)} meses llegás a la meta.`,
+         ...(sobraNec>0?["Cada colón que se libere de las necesidades puede pasar directo a ahorro, así el disponible no cambia."]:[]),
+         ...(!P.fijos.some(f=>/emergencia/i.test(f.nombre))?["Considerá un fondo de emergencia: la meta usual es de 3 a 6 meses de necesidades, en una cuenta aparte."]:[])]});
+  }
+  /* Ritmo del gasto variable en el mes calendario del presupuesto */
+  const hoyD=new Date(),mesCal=sumarMes(S.mes,-1),ini=new Date(mesCal+"T00:00:00"),fin=new Date(S.mes+"T00:00:00");
+  if(hoyD>=ini&&hoyD<fin&&ro.variable>0){
+    /* Solo el ritmo dentro del mes: lo de antes (compras con tarjeta antes del 1 que entran por el corte) ya está hecho y no se proyecta. */
+    const dias=(fin-ini)/864e5,pas=Math.max(1,Math.ceil((hoyD-ini)/864e5)),mesIso=mesCal.slice(0,7);
+    const vars=S.tx.filter(t=>t.mes===S.mes&&t.estado==="confirmada"&&!t.fijo&&(t.medio!=="tarjeta"?true:cuenta(t)));
+    const dentro=vars.filter(t=>(t.date||"").slice(0,7)===mesIso).reduce((a,t)=>a+colones(t),0),antes=Math.max(0,ro.variable-dentro);
+    const proy=Math.round(antes+dentro/pas*dias);
+    if(dentro>0&&proy>R.disponible)out.push({t:"A este ritmo",p:`En los ${pas} días que van del mes se gastaron ${money(dentro)} del disponible${antes?`, más ${money(antes)} de compras con tarjeta de antes del 1 que entran en este presupuesto`:""}. A este paso el mes cierra en unos ${money(proy)}, más que el disponible (${money(R.disponible)}).`,
+      l:[R.disponible>ro.variable?`Para terminar dentro del disponible, el resto del mes conviene gastar como máximo ${money(R.disponible-ro.variable)}, unos ${money(Math.round((R.disponible-ro.variable)/Math.max(1,(dias-pas)/7)))} por semana.`:`El disponible ya se gastó: lo que se gaste de aquí al fin de mes sale de otro lado (ahorro o el mes siguiente).`]});
+  }
+  /* Dónde se va el gasto variable, según los últimos meses */
+  const tx=S.objTx||[],tcv=tc(),grupos={};
+  for(const t of tx){if(t.medio==="tarjeta"&&t.origen==="manual"&&(t.conciliada_con||t.mes<S.mes))continue;
+    const k=(t.clave_comercio||t.comercio||"").trim().toUpperCase().split(" ").slice(0,2).join(" ")||"OTROS";const v=t.moneda==="USD"?t.monto*tcv:+t.monto;
+    if(v<=0)continue;(grupos[k]=grupos[k]||{n:t.comercio,v:0,c:0}).v+=v;grupos[k].c++;}
+  const top=Object.values(grupos).sort((a,b)=>b.v-a.v).slice(0,5);
+  if(top.length&&(ro.plan.deseo>metaOcio||ro.hoy.deseo>R.disponible*.8||sobraNec>0))
+    out.push({t:"Dónde se va el gasto variable",p:"Los comercios donde más se gastó en los últimos meses, fuera de los gastos fijos. Ahí es donde un recorte se nota más.",
+      l:top.map(g=>`${g.n}: ${money(Math.round(g.v))} en ${g.c} ${g.c===1?"compra":"compras"}.`)});
+  if(ro.plan.deseo<=metaOcio&&R.disponible<metaOcio&&sobraNec>0)
+    out.push({t:"El ocio no es el problema",p:`El disponible (${money(R.disponible)}) ya queda por debajo del 30 % (${money(metaOcio)}). El ajuste grande está en las necesidades.`,l:[]});
+  return out;
+}
+function viewObjetivo(){
+  const R=presResumen();
+  if(!R||!R.ing)return `<section class="panel"><h2>Objetivo 50/30/20</h2><p class="muted">Se calcula sobre el ingreso del mes. ${R?"Escribí primero el salario en Ingresos.":"Armá primero el presupuesto de "+h(presMes())+"."}</p><div><button class="primary" data-act="modulo" data-v="${R?"ingresos":"presupuesto"}">${R?"Ir a Ingresos":"Ir a Presupuestos"}</button></div></section>`;
+  const P=R.P,ing=R.ing,ro=repartoObjetivo(P,ing),{plan,hoy,fm,disp}=ro,cer=cercania(ro.dist);
+  const pct=v=>`${Math.round(v/ing*100)} %`;
+  const tarjeta=o=>{const meta=Math.round(ing*o.meta),pl=plan[o.k],d=pl-meta,malo=o.k==="ahorro"?d<0:d>0,w=Math.min(100,pl/ing*100);
+    return `<section class="panel"><div class="row between"><h3>${o.nombre} <span class="muted small">meta ${Math.round(o.meta*100)} %</span></h3><span class="pill ${malo?(Math.abs(d)>ing*.05?"bad":"warn"):"good"}">${pct(pl)} del ingreso</span></div>
+      <p class="small muted">${o.desc}</p>
+      <div class="obar" role="img" aria-label="${pct(pl)} contra una meta de ${Math.round(o.meta*100)} %"><i class="${malo?"m":""}" style="width:${w.toFixed(1)}%"></i><b style="left:${o.meta*100}%"></b></div>
+      <div class="plan"><div><span>Meta</span><span class="num">${money(meta)}</span></div><div><span>Presupuestado</span><span class="num">${money(pl)}</span></div>
+        <div><span>${malo?(o.k==="ahorro"?"Faltan para la meta":"Por encima de la meta"):(o.k==="ahorro"?"Por encima de la meta":"Margen")}</span><strong class="num">${money(Math.abs(d))}</strong></div>
+        <div><span>Hasta hoy<span class="small muted">${o.k==="deseo"?"Gastado del disponible y fijos de gusto pagados":"Pagado de estos fijos"}</span></span><span class="num">${money(hoy[o.k])}</span></div></div></section>`;};
+  const hist=(S.objHist||[]).filter(x=>x.mes!==S.mes).map(x=>({...x,ro:repartoObjetivo(x.P,x.ing)}));
+  const filas=[{mes:S.mes,ing,ro},...hist].sort((a,b)=>a.mes<b.mes?1:-1);
+  const consejos=ro.dist>5?consejosObjetivo(R,ro):[];
+  const lista=OBJETIVO.map(o=>{const fs=P.fijos.filter(f=>tipoDe(f)===o.k);return `<div class="stack" style="gap:4px"><strong class="small">${o.nombre} · ${money(fm(o.k))}</strong>${fs.length?fs.map(f=>`<div class="row between small" style="border-bottom:1px solid var(--line);padding:4px 0"><span>${h(f.nombre)} <span class="num muted">${money(+f.monto)}</span></span>${tipoSel(`aria-label="Tipo de ${h(f.nombre)}" data-fijo="${f.id}:tipo"`,f.tipo,cerrado()?"disabled":"")}</div>`).join(""):'<span class="small muted">Ninguno</span>'}</div>`;}).join("");
+  return `<div class="stack">
+    <section class="panel"><div class="row between"><h2>Objetivo 50/30/20 · ${h(presMes())}</h2><span class="pill ${cer.cls}">${cer.txt} · ${ro.dist} puntos fuera</span></div>
+      <p class="small muted">Sobre el ingreso del mes (${money(ing)}): 50 % para necesidades, 30 % para ocio y otros, 20 % para ahorro e inversión.</p>
+      <div class="obar tri" role="img" aria-label="Necesidades ${pct(plan.necesidad)}, ocio ${pct(plan.deseo)}, ahorro ${pct(plan.ahorro)}">${OBJETIVO.map(o=>`<i class="t-${o.k}" style="width:${Math.max(0,plan[o.k]/ing*100).toFixed(1)}%"></i>`).join("")}<b style="left:50%"></b><b style="left:80%"></b></div>
+      <div class="row small" style="gap:6px 14px">${OBJETIVO.map(o=>`<span><span class="dot t-${o.k}"></span> ${o.nombre} ${pct(plan[o.k])} <span class="muted">(meta ${Math.round(o.meta*100)} %)</span></span>`).join("")}</div>
+      <p class="small muted">"Puntos fuera" es cuánto del ingreso habría que mover entre los tres grupos para quedar exacto en 50/30/20: hasta 5 es cerca; más de 15, lejos.</p></section>
+    ${consejos.length?`<section class="panel consejos"><h3>Consejos para acercarse al objetivo</h3>
+      ${consejos.map((c,i)=>`<div class="stack" style="gap:4px"><strong>${i+1}. ${h(c.t)}</strong><p class="small">${c.p}</p>${c.l.length?`<ul class="small" style="margin:0;padding-left:1.2em">${c.l.map(x=>`<li>${h(x)}</li>`).join("")}</ul>`:""}</div>`).join("")}
+      <p class="small muted">Son sugerencias generales a partir de tus números, no asesoría financiera profesional. Para decisiones como refinanciar o invertir, consultá con tu banco o un asesor.</p></section>`
+      :ro.dist<=5?`<section class="panel"><h3>Vas muy bien</h3><p class="small">Este mes está a ${ro.dist} puntos del 50/30/20. Mantener el ahorro automático el día de la quincena es lo que más ayuda a sostenerlo.</p></section>`:""}
+    <section class="panel"><h3>Mes a mes</h3><div class="tscroll"><table><thead><tr><th>Mes</th><th class="r">Necesidades</th><th class="r">Ocio y otros</th><th class="r">Ahorro</th><th>Qué tan cerca</th></tr></thead><tbody>
+      ${filas.map(x=>{const c=cercania(x.ro.dist),pc=v=>`${Math.round(v/x.ing*100)} %`;return `<tr${x.mes===S.mes?' style="font-weight:700"':""}><td>${h(presMes(x.mes))}</td><td class="r num">${pc(x.ro.plan.necesidad)}</td><td class="r num">${pc(x.ro.plan.deseo)}</td><td class="r num">${pc(x.ro.plan.ahorro)}</td><td><span class="pill ${c.cls}">${c.txt} · ${x.ro.dist}</span></td></tr>`;}).join("")}
+      <tr class="muted"><td>Meta</td><td class="r num">50 %</td><td class="r num">30 %</td><td class="r num">20 %</td><td></td></tr></tbody></table></div>
+      ${filas.length<2?'<p class="small muted">Con los meses siguientes vas a ver aquí si se van acercando al objetivo.</p>':""}</section>
+    ${OBJETIVO.map(tarjeta).join("")}
+    <section class="panel"><h3>Tipo de cada gasto fijo</h3><p class="small muted">Cambiá el tipo si un fijo está en el grupo equivocado (por ejemplo, Netflix como ocio).</p>${lista}</section>
   </div>`;
 }
 /* ---------- Próximos módulos ---------- */
@@ -1440,7 +1563,7 @@ const acts={
   modulo:v=>{const m=MODULOS.find(x=>x.id===v);if(!m)return;const vis=m.vistas.filter(x=>!x[2]||esAdmin());ui.menu=false;acts.go(vis[0][0]);},
   menuAbrir:()=>{ui.menu=true;render();document.querySelector("#menu nav button")?.focus();},
   menuCerrar:()=>{ui.menu=false;render();},
-  go:async v=>{ui.menu=false;if(v==="ingresos"&&esAdmin()){try{S.ingresos=await q(sb.from("presupuestos").select("mes,salario_15,salario_30,ajuste_15,ajuste_30").order("mes",{ascending:false}));}catch(e){S.ingresos=[];}}ui.view=v;ui.split=null;ui.confirm=null;ui.copyFall=null;if(v==="log"){try{S.bitacora=await q(sb.from("bitacora").select("*").order("id",{ascending:false}).limit(150));}catch(e){toast(errMsg(e));}}render();window.scrollTo(0,0);},
+  go:async v=>{ui.menu=false;if(v==="objetivo"&&esAdmin())await cargarObjetivo();if(v==="ingresos"&&esAdmin()){try{S.ingresos=await q(sb.from("presupuestos").select("mes,salario_15,salario_30,ajuste_15,ajuste_30").order("mes",{ascending:false}));}catch(e){S.ingresos=[];}}ui.view=v;ui.split=null;ui.confirm=null;ui.copyFall=null;if(v==="log"){try{S.bitacora=await q(sb.from("bitacora").select("*").order("id",{ascending:false}).limit(150));}catch(e){toast(errMsg(e));}}render();window.scrollTo(0,0);},
   entrada:v=>{ui.entrada=v;ui.aviso="";ui.avisoOk="";if(v!=="nueva")ui.recuperando=false;render();},
   salir:async()=>{await sb.auth.signOut();},
   undo:()=>{const u=ui.toast&&ui.toast.undo;ui.toast=null;renderToast();if(u)u();},
@@ -1539,12 +1662,12 @@ document.addEventListener("submit",async e=>{
   if(f.dataset.form==="exp")return addExpense(f);
   if(f.dataset.form==="fijoNuevo"){
     /* El espacio de arriba es siempre para uno nuevo: se agrega primero en la lista y los demás bajan. */
-    const nombre=document.getElementById("nfNombre").value.trim(),mv=document.getElementById("nfMonto").value.trim(),monto=mv?parseMoney(mv):0,aparta=+document.getElementById("nfAparta").value,er=document.getElementById("nfErr");
+    const nombre=document.getElementById("nfNombre").value.trim(),mv=document.getElementById("nfMonto").value.trim(),monto=mv?parseMoney(mv):0,aparta=+document.getElementById("nfAparta").value,tipo=document.getElementById("nfTipo").value,er=document.getElementById("nfErr");
     if(!nombre){er.textContent="Escribí el nombre.";return;}
     if(monto==null||monto<0){er.textContent="Ese monto no se entiende.";return;}
     if((S.pres.fijos||[]).some(x=>x.nombre.toLowerCase()===nombre.toLowerCase())){er.textContent="Ya hay un gasto fijo con ese nombre.";return;}
     const orden=Math.min(0,...(S.fijos||[]).filter(x=>x.mes===S.mes).map(x=>+x.orden||0))-1;
-    await accion(()=>q(sb.from("fijos").insert({mes:S.mes,nombre,monto:Math.round(monto),aparta,orden})),`${nombre} agregado.`);
+    await accion(()=>q(sb.from("fijos").insert({mes:S.mes,nombre,monto:Math.round(monto),aparta,orden,tipo})),`${nombre} agregado.`);
     document.getElementById("nfNombre")?.focus();return;
   }
   if(f.dataset.form==="pass"){const entry=ui.files.find(x=>x.id===f.dataset.id);if(entry){entry.msg="Leyendo…";entry.err=false;readEntry(entry,f.querySelector("input").value);}return;}

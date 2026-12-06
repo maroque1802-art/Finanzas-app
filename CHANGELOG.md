@@ -2,6 +2,13 @@
 
 Cada cambio publicado en la app suma una versión. El número se ve arriba en la app, a la par de *Salir*; al tocarlo se abre esta lista.
 
+## 3.1 · 06/12/2026
+
+- Presupuestos → Objetivo 50/30/20: compara el mes contra la meta de 50 % necesidades, 30 % ocio y otros y 20 % ahorro e inversión, con cuánto falta o sobra y un límite sugerido para el ocio.
+- Cada gasto fijo tiene un tipo (Necesidad, Ocio y otros, Ahorro e inversión). Los de inversión, pensión o ahorro quedaron como Ahorro.
+- Objetivo: mes a mes, qué tan cerca o lejos quedó cada mes del 50/30/20.
+- Cuando están lejos, una sección de consejos: qué fijos pesan más y cómo bajarlos, cuánto subir el ahorro por mes, el ritmo del gasto y los comercios donde más se gastó en los últimos meses.
+
 ## 3.0 · 06/12/2026
 
 - Menú lateral con los módulos: Ingresos, Presupuestos, Gastos, Balance e Inversiones (y Configuración para el administrador). En el teléfono se abre con el botón de arriba a la izquierda.
