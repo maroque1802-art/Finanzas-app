@@ -146,7 +146,7 @@ kbd.k{font:500 .75rem var(--mono);border:1px solid var(--line);border-radius:4px
 .hero .hrow .bar{grid-column:1/-1}
 .bar{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:inherit;background:currentColor}
-.panel .bar.good i{background:var(--good)}.panel .bar.warn i{background:var(--warn)}.panel .bar.bad i{background:var(--bad)}
+.panel .bar.plain i{background:var(--muted)}.panel .bar.good i{background:var(--good)}.panel .bar.warn i{background:var(--warn)}.panel .bar.bad i{background:var(--bad)}
 .hero .bar.warn i,.hero .bar.bad i{background:repeating-linear-gradient(45deg,currentColor 0 6px,color-mix(in srgb,currentColor 55%,transparent) 6px 12px)}
 .hero .hpill{background:var(--surface)}
 .plan{display:grid}.plan>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -625,7 +625,7 @@ function mensajeRegistro(error){
 
 /* ---------- Render general ---------- */
 /* Bitácora de versiones: cada cambio publicado suma una versión arriba de la lista (ver CHANGELOG.md). */
-const VERSIONES=[{"v": "2.0", "fecha": "2026-12-06", "cambios": ["Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.", "Arriba de todo: cuánto te queda para gastar en el pago, con barras de tarjetas, gasto variable y gastos fijos. Se ponen en alerta al 80 % y al 100 %.", "Gastos: se anota cómo se pagó (tarjeta, efectivo, SINPE o débito) y si es uno de los gastos fijos. Al anotarlo, la app avisa si te acercás o te pasás del presupuesto.", "Los gastos en efectivo, SINPE o débito no entran en el reparto de tarjetas y solo los ven quien los anotó y el administrador.", "Pestaña Presupuesto: el plan por quincena, cuánto sobra o falta, y cómo va el gasto real."]}, {"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
+const VERSIONES=[{"v": "2.1", "fecha": "2026-12-06", "cambios": ["La alerta es por el presupuesto del mes completo, pagues con tarjeta, efectivo, SINPE o débito: avisa al 80 % y al pasarte.", "Arriba de todo: cuánto te queda del presupuesto del mes, con una sola barra; debajo, cómo va cada parte."]}, {"v": "2.0", "fecha": "2026-12-06", "cambios": ["Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.", "Arriba de todo: cuánto te queda para gastar en el pago, con barras de tarjetas, gasto variable y gastos fijos. Se ponen en alerta al 80 % y al 100 %.", "Gastos: se anota cómo se pagó (tarjeta, efectivo, SINPE o débito) y si es uno de los gastos fijos. Al anotarlo, la app avisa si te acercás o te pasás del presupuesto.", "Los gastos en efectivo, SINPE o débito no entran en el reparto de tarjetas y solo los ven quien los anotó y el administrador.", "Pestaña Presupuesto: el plan por quincena, cuánto sobra o falta, y cómo va el gasto real."]}, {"v": "1.15", "fecha": "2026-11-24", "cambios": ["Al abrir la app, los gastos anotados que coinciden sin duda con una línea del estado (misma tarjeta, mismo monto, fecha cercana y una sola opción) se unen solos, sin preguntar.", "Asignar: un gasto anotado a mano dice en qué está; por ejemplo, que espera el estado de Visa y que ya está asignado, así no tenés que hacer nada."]}, {"v": "1.14", "fecha": "2026-11-23", "cambios": ["Cotejar: compara los gastos que anotaste con las líneas del estado (por ejemplo del Popular). Une solo lo seguro, te pregunta por lo dudoso y te lleva a distribuir lo que falta.", "Al confirmar un estado se abre Cotejar solo. También está en Revisar (Cotejar con mis gastos) y en Gastos.", "Busca también gastos anotados en el pago anterior o en los siguientes, por si la fecha de corte los dejó en otro mes.", "Asignar: se puede filtrar por tarjeta (Solo Popular, etc.)."]}, {"v": "1.13", "fecha": "2026-11-23", "cambios": ["Número de versión en la app y lista de novedades (tocá el número de versión arriba)."]}, {"v": "1.12", "fecha": "2026-11-23", "cambios": ["Cargar: en el iPhone ya no se pierde el PDF elegido (la app se redibujaba al volver del selector y lo perdía).", "Si algo falla al leer un archivo, el aviso se muestra debajo del área de adjuntar."]}, {"v": "1.11", "fecha": "2026-11-23", "cambios": ["Cargar: el selector de archivos muestra todos tus archivos, no solo PDF; la app revisa después que sea un PDF."]}, {"v": "1.10", "fecha": "2026-11-04", "cambios": ["Arriba de todo, lo que llevás anotado en el pago. El administrador ve además el total del pago."]}, {"v": "1.9", "fecha": "2026-11-03", "cambios": ["Asignar: la usuaria solo cambia o suelta lo que asignó ella; lo que asignó el administrador queda fijo."]}, {"v": "1.8", "fecha": "2026-11-03", "cambios": ["Gastos: al registrar un gasto se reparte en partes iguales, por porcentaje o por montos, también la usuaria."]}, {"v": "1.7", "fecha": "2026-11-03", "cambios": ["La usuaria ve solo lo suyo: sus líneas, su parte de las compartidas, sus descuentos y su resultado."]}, {"v": "1.6", "fecha": "2026-11-03", "cambios": ["Asignar: ver lo asignado a cada persona, con su lista y su total."]}, {"v": "1.5", "fecha": "2026-11-03", "cambios": ["Asignar: los botones de personas ya no cambian de altura entre una línea y otra."]}, {"v": "1.4", "fecha": "2026-11-03", "cambios": ["Asignar: filtro Pendientes / Todas, con Pendientes por defecto."]}, {"v": "1.3", "fecha": "2026-11-02", "cambios": ["Colores morado y blanco."]}, {"v": "1.2", "fecha": "2026-11-02", "cambios": ["Olvidé mi contraseña."]}, {"v": "1.1", "fecha": "2026-11-02", "cambios": ["Primera versión de Finanzas sobre Supabase."]}];
 function viewNovedades(){
   return `<section class="panel"><div class="row between"><h2>Novedades</h2><span class="pill plain">Versión ${VERSIONES[0].v}</span></div>
     <div class="stack" style="gap:14px">${VERSIONES.map((x,i)=>`<div class="stack" style="gap:4px;${i?"border-top:1px solid var(--line);padding-top:12px":""}"><div class="row" style="gap:8px"><strong class="num">${h(x.v)}</strong><span class="small muted">${showDate(x.fecha)}</span>${i===0?'<span class="pill good">La que tenés</span>':""}</div><ul style="margin:0;padding-left:1.2em" class="small">${x.cambios.map(c=>`<li>${h(c)}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
@@ -670,7 +670,10 @@ function presResumen(){
   const ing=P.ingreso?(+P.ingreso.q15)+(+P.ingreso.q30):null;
   const items=[{k:"tarjetas",nombre:"Tarjetas",g:+P.tarjetas,l:+P.limite_tarjetas},{k:"variable",nombre:"Efectivo, SINPE y débito",g:+P.variable,l:+P.limite_variable},
     ...P.fijos.map(f=>({k:"fijo"+f.id,nombre:f.nombre,g:+f.pagado,l:+f.monto,fijo:true}))];
-  return {P,ing,fijosMonto,fijosPag,items,queda:(+P.limite_tarjetas-P.tarjetas)+(+P.limite_variable-P.variable),
+  /* La alerta es por el presupuesto del mes completo, con cualquier medio de pago: fijos + tarjetas + efectivo, SINPE y débito. */
+  const total=fijosMonto+ +P.limite_tarjetas+ +P.limite_variable,gastado=fijosPag+ +P.tarjetas+ +P.variable;
+  items.unshift({k:"total",nombre:"el presupuesto del mes",g:gastado,l:total});
+  return {P,ing,fijosMonto,fijosPag,items,total,gastado,queda:total-gastado,
     plan:ing==null?null:ing-fijosMonto-P.limite_tarjetas-P.limite_variable,real:ing==null?null:ing-fijosPag-P.tarjetas-P.variable};
 }
 function barra(g,l,cls){const p=l?Math.min(1,g/l):0;return `<span class="bar ${cls}" role="img" aria-label="${l?Math.round(g/l*100):0} %"><i style="width:${(p*100).toFixed(1)}%"></i></span>`;}
@@ -682,16 +685,18 @@ function heroHtml(){
   if(!R)return esAdmin()?`<section class="hero" aria-label="Presupuesto"><span class="lbl">Presupuesto · pago de ${h(mesLabel(S.mes))}</span>
       <span class="sub" style="font-size:1rem;opacity:1">Todavía no armaste el presupuesto de este pago.</span><div><button class="small" data-act="go" data-v="budget" style="margin-top:6px">Armar el presupuesto</button></div>${parte}</section>`
     :d?`<section class="hero" aria-label="Lo que llevás anotado"><span class="lbl">Llevás anotado · pago de ${h(mesLabel(S.mes))}</span><span class="big num">${money(d.total)}</span></section>`:"";
-  const alertas=R.items.filter(x=>x.l&&(x.fijo?x.g>x.l:x.g/x.l>=.8)).map(x=>`<span class="pill ${x.g>=x.l?"bad":"warn"} hpill">${h(x.nombre)} ${x.fijo?`pasado ${money(x.g-x.l)}`:`${Math.round(x.g/x.l*100)} %`}</span>`).join("");
-  const fila=(nombre,g,l,cls)=>`<div class="hrow"><span class="hn">${h(nombre)}</span><span class="num hv">${money(g)}${l?` <span class="sub">de ${money(l)}</span>`:""}</span>${barra(g,l,cls)}</div>`;
+  const n=nivel(R.gastado,R.total);
+  const alerta=n.cls==="bad"?`<span class="pill bad hpill">Te pasaste ${money(R.gastado-R.total)}</span>`:n.cls==="warn"?`<span class="pill warn hpill">Llevás el ${Math.round(n.pct*100)} % del presupuesto</span>`:"";
+  const fila=(nombre,g,l)=>`<div class="hrow"><span class="hn">${h(nombre)}</span><span class="num hv">${money(g)}${l?` <span class="sub">de ${money(l)}</span>`:""}</span></div>`;
   return `<section class="hero" aria-label="Presupuesto">
-    <span class="lbl">Te queda para gastar · pago de ${h(mesLabel(S.mes))}</span>
-    <span class="big num">${money(R.queda)}</span>
-    <span class="sub">En tarjetas y en efectivo, SINPE o débito, según los límites del presupuesto.</span>
-    ${alertas?`<div class="row" style="gap:6px;margin-top:6px">${alertas}</div>`:""}
-    <div class="hbars">${fila("Tarjetas",R.P.tarjetas,R.P.limite_tarjetas,nivel(R.P.tarjetas,R.P.limite_tarjetas).cls)}
-      ${fila("Efectivo, SINPE y débito",R.P.variable,R.P.limite_variable,nivel(R.P.variable,R.P.limite_variable).cls)}
-      ${R.P.fijos.length?fila("Gastos fijos pagados",R.fijosPag,R.fijosMonto,nivel(R.fijosPag,R.fijosMonto).cls==="bad"?"bad":"good"):""}</div>
+    <span class="lbl">${R.queda>=0?"Te queda":"Te pasaste"} del presupuesto · pago de ${h(mesLabel(S.mes))}</span>
+    <span class="big num">${money(Math.abs(R.queda))}</span>
+    <span class="sub">Gastado ${money(R.gastado)} de ${money(R.total)}, con cualquier medio de pago.</span>
+    <div style="margin-top:8px">${barra(R.gastado,R.total,n.cls)}</div>
+    ${alerta?`<div class="row" style="gap:6px;margin-top:6px">${alerta}</div>`:""}
+    <div class="hbars">${fila("Tarjetas",R.P.tarjetas,R.P.limite_tarjetas)}
+      ${fila("Efectivo, SINPE y débito",R.P.variable,R.P.limite_variable)}
+      ${R.P.fijos.length?fila("Gastos fijos pagados",R.fijosPag,R.fijosMonto):""}</div>
     ${R.ing!=null?`<div class="tot"><span>Salario del pago</span><span class="num"><strong>${money(R.ing)}</strong> <span class="sub">· ${R.real>=0?`sin gastar ${money(R.real)}`:`gastado de más ${money(-R.real)}`}</span></span></div>`:""}
     ${parte}
   </section>`;
@@ -1062,7 +1067,7 @@ function viewBudget(){
     <p class="muted">Este pago lo financian las quincenas del 15 y del 30 de ${h(mesLabel(sumarMes(S.mes,-1)).split(" ")[0])} y cubre la tarjeta que se paga el 05 de ${h(mesLabel(S.mes).split(" ")[0])}.</p>
     ${esAdmin()?(cerrado()?'<p class="muted">El mes está cerrado.</p>':`<p class="small muted">Se copia el salario, los límites y los gastos fijos del pago anterior que tenga presupuesto; después los ajustás.</p><div><button class="primary" data-act="presPrep">Armar el presupuesto</button></div>`):'<p class="muted">El administrador todavía no armó el presupuesto de este pago.</p>'}</section>`;
   const P=R.P,inp=(campo,val,label)=>`<label class="campo" for="pr-${campo}">${label}<input id="pr-${campo}" class="num" type="text" inputmode="decimal" data-pres="${campo}" value="${group(+val||0)}" ${ro?"disabled":""}></label>`;
-  const linea=(nombre,g,l,fijo)=>{const n=nivel(g,l);if(fijo)n.cls=g>l?"bad":"good";return `<div class="stack" style="gap:4px"><div class="row between small"><strong>${h(nombre)}</strong><span><span class="num">${money(g)}</span>${l?` de <span class="num">${money(l)}</span>`:""} ${n.pct!=null?`<span class="pill ${n.cls}">${Math.round(n.pct*100)} %</span>`:""}</span></div>${barra(g,l,n.cls)}<span class="small muted">${estadoTxt(g,l)}</span></div>`;};
+  const linea=(nombre,g,l,parte)=>{const n=nivel(g,l);if(parte)n.cls="plain";return `<div class="stack" style="gap:4px"><div class="row between small"><strong>${h(nombre)}</strong><span><span class="num">${money(g)}</span>${l?` de <span class="num">${money(l)}</span>`:""} ${n.pct!=null?`<span class="pill ${n.cls}">${Math.round(n.pct*100)} %</span>`:""}</span></div>${barra(g,l,n.cls)}<span class="small muted">${estadoTxt(g,l)}</span></div>`;};
   const q15=P.fijos.filter(f=>+f.aparta===15).reduce((a,f)=>a+ +f.monto,0),q30=P.fijos.filter(f=>+f.aparta===30).reduce((a,f)=>a+ +f.monto,0);
   const fijosHtml=P.fijos.map(f=>{const dis=ro?"disabled":"";return `<div class="fijo">
       <input type="text" class="fn" aria-label="Nombre" data-fijo="${f.id}:nombre" value="${h(f.nombre)}" ${dis}>
@@ -1073,8 +1078,10 @@ function viewBudget(){
   return `<div class="stack">
     <section class="panel"><div class="row between"><h2>Presupuesto del pago de ${h(mesLabel(S.mes))}</h2>${cerrado()?'<span class="pill plain">Mes cerrado</span>':""}</div>
       <p class="small muted">Lo financian las quincenas del 15 y 30 de ${h(mesLabel(sumarMes(S.mes,-1)).split(" ")[0])} y cubre la tarjeta que se paga el 05. Los gastos en efectivo, SINPE o débito del 15 de un mes al 14 del siguiente cuentan aquí.</p>
-      ${linea("Tarjetas (las tres juntas)",+P.tarjetas,+P.limite_tarjetas)}
-      ${linea("Efectivo, SINPE y débito (gasto variable)",+P.variable,+P.limite_variable)}
+      ${linea("Presupuesto del mes (todo junto)",R.gastado,R.total)}
+      <p class="small muted">La alerta es por este total, pagues con lo que pagues: avisa al 80 % y al pasarte. Abajo, cómo se reparte.</p>
+      ${linea("Tarjetas (las tres juntas)",+P.tarjetas,+P.limite_tarjetas,true)}
+      ${linea("Efectivo, SINPE y débito",+P.variable,+P.limite_variable,true)}
       ${P.fijos.length?linea("Gastos fijos",R.fijosPag,R.fijosMonto,true):""}</section>
     ${esAdmin()?`<section class="panel"><h3>Salario y límites</h3>
       <div class="expform">${inp("salario_15",row&&row.salario_15,"Salario del 15")}${inp("salario_30",row&&row.salario_30,"Salario del 30")}
@@ -1206,11 +1213,12 @@ async function addExpense(form){
 function nivelesPres(){const R=presResumen(),o={};if(R)for(const x of R.items)if(x.l)o[x.k]={p:x.g/x.l,x};return o;}
 function avisoPres(antes,despues){
   const msgs=[];
-  for(const k in despues){const a=(antes[k]||{p:0}).p,{p,x}=despues[k];
+  for(const k in despues){if(k!=="total")continue;const a=(antes[k]||{p:0}).p,{p,x}=despues[k];
     if(x.fijo){if(p>1&&p>a)msgs.push(`El gasto fijo ${x.nombre} ya va en ${money(x.g)}, más de lo presupuestado (${money(x.l)}).`);continue;}
-    if(p>=1&&a<1)msgs.push(`Te pasaste del presupuesto de ${x.nombre}: ${money(x.g)} de ${money(x.l)}.`);
-    else if(p>=.8&&a<.8)msgs.push(`Ya llevás el ${Math.round(p*100)} % de ${x.nombre}: quedan ${money(x.l-x.g)}.`);
-    else if(p>=1&&p>a)msgs.push(`Seguís por encima del presupuesto de ${x.nombre}: ${money(x.g)} de ${money(x.l)}.`);}
+    if(p>=1&&a<1)msgs.push(`Te pasaste del presupuesto del mes: ${money(x.g)} de ${money(x.l)}.`);
+    else if(p>=.8&&a<.8)msgs.push(`Ya llevás el ${Math.round(p*100)} % del presupuesto del mes: quedan ${money(x.l-x.g)}.`);
+    else if(p>=1&&p>a)msgs.push(`Seguís por encima del presupuesto del mes: ${money(x.g)} de ${money(x.l)}.`);
+    else if(p>=.8)msgs.push(`Llevás el ${Math.round(p*100)} % del presupuesto del mes: quedan ${money(x.l-x.g)}.`);}
   return msgs.join(" ");
 }
 /* ---------- 4. Resultado ---------- */

@@ -2,6 +2,11 @@
 
 Cada cambio publicado en la app suma una versión. El número se ve arriba en la app, a la par de *Salir*; al tocarlo se abre esta lista.
 
+## 2.1 · 06/12/2026
+
+- La alerta es por el presupuesto del mes completo, pagues con tarjeta, efectivo, SINPE o débito: avisa al 80 % y al pasarte.
+- Arriba de todo: cuánto te queda del presupuesto del mes, con una sola barra; debajo, cómo va cada parte.
+
 ## 2.0 · 06/12/2026
 
 - Presupuesto de la casa: salario de las quincenas del 15 y 30, gastos fijos (con la quincena de la que se apartan), un límite para las tres tarjetas y otro para el gasto en efectivo, SINPE o débito.
